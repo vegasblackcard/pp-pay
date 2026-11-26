@@ -141,12 +141,12 @@
    ============================================================ */
 (function(){
   var _isHome=(function(){var p=location.pathname.replace(/\/+$/,'');return p===''||p==='/'||p==='/home';})();
-  var SEO_TITLE='Precision Labs | Research Peptides & Lab Documentation';
+  var SEO_TITLE='Precision Labs | Research Compounds & Lab Documentation';
   var metas=[
     ['description','Explore Precision Labs research products, third-party testing documentation, certificates of analysis, and research-use resources.'],
-    ['keywords','research peptides, buy peptides online, BPC-157, TB-500, Semaglutide, Retatrutide, peptides USA, veteran owned peptides, third party tested peptides, 99 purity peptides, Precision Labs, NAD+, GHK-Cu, Ipamorelin, Tirzepatide, peptide supplier, research chemicals, lyophilized peptides, peptide store'],
+    ['keywords','research compounds, laboratory materials, BPC-157, TB-500, Semaglutide, Retatrutide, veteran owned research supplier, third party tested compounds, Precision Labs, NAD+, GHK-Cu, Ipamorelin, Tirzepatide, research chemicals, lab documentation'],
     ['robots','index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'],
-    ['og:title','Precision Labs | Research Peptides & Lab Documentation'],
+    ['og:title','Precision Labs | Research Compounds & Lab Documentation'],
     ['og:description','Explore Precision Labs research products, third-party testing documentation, certificates of analysis, and research-use resources.'],
     ['og:url','https://www.precisionusalabs.com'],
     ['og:type','website'],
@@ -156,7 +156,7 @@
     ['og:image:height','630'],
     ['og:locale','en_US'],
     ['twitter:card','summary_large_image'],
-    ['twitter:title','Precision Labs | Research Peptides & Lab Documentation'],
+    ['twitter:title','Precision Labs | Research Compounds & Lab Documentation'],
     ['twitter:description','Explore Precision Labs research products, third-party testing documentation, certificates of analysis, and research-use resources.'],
     ['twitter:image','https://static.wixstatic.com/media/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png/v1/fill/w_1200,h_630,al_c,q_85,enc_auto/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png']
   ];
