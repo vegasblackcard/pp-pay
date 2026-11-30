@@ -787,7 +787,7 @@ var css='*{background-image:none!important}body{overflow-x:hidden!important}body
 var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
 var perfCss=document.createElement('style');perfCss.textContent='.pp-hero{aspect-ratio:3/2}.pp-hero img{width:100%!important;height:100%!important;object-fit:cover!important}.pp-card-img img{aspect-ratio:1/1}';document.head.appendChild(perfCss);
 var cardControlCss=document.createElement('style');cardControlCss.textContent='.pp-card{border:0!important;cursor:pointer;font:inherit;padding:0}.pp-card:focus-visible{outline:3px solid #4770db;outline-offset:3px}';document.head.appendChild(cardControlCss);
-var CN={BS:'Best Sellers',OS:'Oral Strips',AP:'Performance',AB:'Beauty',WL:'Weight Loss',IL:'Immune & Longevity',CG:'Cognitive',SH:'Sexual Health',HL:'Healing'};
+var CN={BS:'Best Sellers',OS:'Oral Strips',AP:'Performance',AB:'Beauty',WL:'Weight Loss',IL:'Immune & Longevity',CG:'Cognitive',SH:'Sexual Health',HL:'Healing',MR:'More Research Materials'};
 function go(){
 var mc=document.querySelector('#PAGES_CONTAINER')||document.querySelector('#SITE_PAGES');
 if(!mc)return;var hasHP=document.getElementById('pp-hp');
@@ -1214,14 +1214,15 @@ OS:'Fast-absorbing oral peptide strips for convenient, needle-free dosing. Disso
 };
 window.ppCats={
 BS:',tirzepatide-30mg,retatrutide-10mg,retatrutide-20mg,semaglutide-5mg,bpc-157-10mg,tb500-10mg,wolverine-stack-bpc-157-10mg-tb500-10mg,glow-stack-70mg,klow-80mg,cjc-1295-ipamorelin-5mg5mg,nad-500mg,tesamorelin-10mg,mots-c-10mg,semax-10mg,ghkcu-copper-serum,research-starter-kit,',
-AP:',bpc-157-10mg,wolverine-stack-bpc-157-5mg-tb500-5mg,tesamorelin-10,cjc-1295-ipamorelin-5mg5mg,ipamorelin-10mg,tb500-10mg,',
-AB:',ghkcu-copper-serum,glow-stack-70mg-bpc-157-10mg-ghk-cu-50mg-tb500-10mg,ghk-cu-copper-100mg,ghk-cu-copper-50mg,melanotan-i-10mg,',
-WL:',retatrutide-10mg,mots-c-10mg,tesamorelin-10,semaglutide-10mg,semaglutide-5mg,tirzepatide-30mg,aod-9604-10mg,',
+AP:',bpc-157-10mg,wolverine-stack-bpc-157-5mg-tb500-5mg,tesamorelin-10mg,cjc-1295-ipamorelin-5mg5mg,ipamorelin-10mg,tb500-10mg,',
+AB:',ghkcu-copper-serum,glow-stack-70mg,ghk-cu-copper-100mg,ghk-cu-copper-50mg,melanotan-i-10mg,',
+WL:',retatrutide-10mg,mots-c-10mg,tesamorelin-10mg,semaglutide-30mg,semaglutide-5mg,tirzepatide-30mg,aod-9604-10mg,',
 IL:',nad-500mg,mots-c-10mg,ghk-cu-copper-100mg,glutathione-1500mg,thymosin-alpha-1-10mg,epitalon-10mg,ss-31-elamipretide-50mg,',
 CG:',nad-500mg,selank-10mg,semax-10mg,epitalon-10mg,pinealon-20mg,',
 SH:',cjc-1295-ipamorelin-5mg5mg,melanotan-ii-10mg,pt-141-bremelanotide-10mg,ipamorelin-10mg,',
 HL:',bpc-157-10mg,ghk-cu-copper-100mg,wolverine-stack-bpc-157-5mg-tb500-5mg,wolverine-stack-bpc-157-10mg-tb500-10mg,bpc-157-5mg,tb500-5mg,kpv-10mg,',
-OS:',research-starter-kit,bpc-157-tb-500-30ct-strawberry-watermelon,klow-30ct-berry,metalean-g3-4ct-mint,nad-recharge-30ct-mint,'
+OS:',research-starter-kit,bpc-157-tb-500-30ct-strawberry-watermelon,klow-30ct-berry,metalean-g3-4ct-mint,nad-recharge-30ct-mint,',
+MR:',5-amino-1mq-10mg,alcohol-research-stack,ara-290-10mg,bacteriostatic-water-10ml,bacteriostatic-water-3ml,beauty-blend-10ml,cagrilintide-10mg,diabetes-research-stack,dsip-delta-sleep-inducing-peptide-10mg,dsip-delta-sleep-inducing-peptide-15mg,dsip-delta-sleep-inducing-peptide-5mg,epitalon-50mg,fat-burning-research-stack,fat-dissolver-10ml,hcg-5000iu,hep-1-2mg,hgh-15iu,hgh-6mg,humanin-10mg,igf-1lr3-1mg,ipamorelin-5mg,kisspeptin-10mg,l-carnitine-600ml,lipo-c-10ml-wb12,lipo-c-10ml-wo-b12,ll-37-10mg,mots-c-40mg,oxytocin-acetate-5mg,p21-5mg,pe-22-28-10mg,pnc-27-10mg,pnc-27-5mg,semaglutide-30mg,sermorelin-10mg,sermorelin-5mg,slu-pp-332-250mcg,slu-pp-332-5mg,super-human-blend-10ml,thymosin-alpha-1-5mg,tirzepatide-60mg,u-100-syringes-pack-of-100,u-100-syringes-pk-of-10,'
 };
 })();
 
