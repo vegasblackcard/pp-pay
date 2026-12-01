@@ -13,11 +13,13 @@ function browser(response, resolver = Promise.resolve('https://api.example')) {
   const alerts = [];
   let fetches = 0;
   const button = { textContent: '', style: {} };
+  const stored = new Map();
+  let quantity = 1;
   const context = {
     window: {},
     document: { getElementById: id => id === 'pp-square-btn' ? button : null },
-    sessionStorage: { getItem: () => '', setItem() {} },
-    ppCart: { get: () => ({ a: 1 }) },
+    sessionStorage: { getItem: key => stored.get(key) || '', setItem: (key, value) => stored.set(key, value) },
+    ppCart: { get: () => ({ a: quantity }) },
     ppAffiliate: { applied: '' },
     ppShipping: { selected: 'standard' },
     fetch: () => { fetches++; return Promise.resolve(response); },
@@ -30,7 +32,7 @@ function browser(response, resolver = Promise.resolve('https://api.example')) {
   context.window = context;
   context.ppResolveApi = () => resolver;
   vm.runInNewContext(checkoutSource, context);
-  return { context, alerts, button, fetches: () => fetches };
+  return { context, alerts, button, fetches: () => fetches, setQuantity: value => { quantity = value; } };
 }
 
 test('disabled response is clear and never retried', async () => {
@@ -55,4 +57,17 @@ test('resolver failure has distinct message and no request', async () => {
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(b.fetches(), 0);
   assert.match(b.alerts[0], /could not connect/);
+});
+
+test('request ID persists only for identical checkout fingerprint', async () => {
+  const bodies = [];
+  const b = browser({ ok: false, status: 400, json: async () => ({ error: 'bad-cart' }) });
+  b.context.fetch = (url, options) => { bodies.push(JSON.parse(options.body)); return Promise.resolve({ ok: false, status: 400, json: async () => ({ error: 'bad-cart' }) }); };
+  b.context.ppSquareCheckout();
+  b.context.ppSquareCheckout();
+  b.setQuantity(2);
+  b.context.ppSquareCheckout();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(bodies[0].requestId, bodies[1].requestId);
+  assert.notEqual(bodies[1].requestId, bodies[2].requestId);
 });

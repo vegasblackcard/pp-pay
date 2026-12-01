@@ -1120,11 +1120,14 @@ var emailRaw=(document.getElementById('pp-ship-email')||{}).value||'';
 var email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)?emailRaw:'';
 var cartRaw=ppCart.get(),cart=[];
 for(var sku in cartRaw){if(Object.prototype.hasOwnProperty.call(cartRaw,sku))cart.push({sku:sku,quantity:cartRaw[sku]});}
+var promo=((window.ppAffiliate&&ppAffiliate.applied)||'').toString();
+var shippingOption=(window.ppShipping&&ppShipping.selected)||'standard';
+var requestFingerprint=JSON.stringify({cart:cart,promo:promo,shippingOption:shippingOption});
 var requestId='';
-try{requestId=sessionStorage.getItem('pp_square_request_id')||'';if(!requestId){requestId='checkout_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,12);sessionStorage.setItem('pp_square_request_id',requestId);}}catch(e){requestId='checkout_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,12);}
+try{requestId=sessionStorage.getItem('pp_square_request_id')||'';if(!requestId||sessionStorage.getItem('pp_square_request_fingerprint')!==requestFingerprint){requestId='checkout_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,12);sessionStorage.setItem('pp_square_request_id',requestId);sessionStorage.setItem('pp_square_request_fingerprint',requestFingerprint);}}catch(e){requestId='checkout_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,12);}
 var b=document.getElementById('pp-square-btn');
 if(b){b.textContent='Loading secure checkout…';b.style.pointerEvents='none';}
-var _sqBody=JSON.stringify({requestId:requestId,cart:cart,promo:((window.ppAffiliate&&ppAffiliate.applied)||'').toString(),shippingOption:(window.ppShipping&&ppShipping.selected)||'standard',email:email,redirectUrl:'https://www.precisionusalabs.com/?order=processing'});
+var _sqBody=JSON.stringify({requestId:requestId,cart:cart,promo:promo,shippingOption:shippingOption,email:email,redirectUrl:'https://www.precisionusalabs.com/?order=processing'});
 var _sqFail=function(message){alert(message||'Card checkout is temporarily unavailable. No charge was created.');if(b){b.textContent='Pay by Card / Apple Pay';b.style.pointerEvents='auto';}};
 var _sqTry=function(api,n){fetch(api+'/api/square-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:_sqBody}).then(function(r){return r.json().catch(function(){return{};}).then(function(d){return{ok:r.ok,status:r.status,data:d};});}).then(function(x){var d=x.data||{};if(x.ok&&d.url){window.location.href=d.url;return;}if(d.error==='payments-disabled'){_sqFail('Card checkout is temporarily paused. No charge was created.');return;}if(x.status>=400&&x.status<500){_sqFail('We could not start checkout. Please review your cart and try again. No charge was created.');return;}if(n>0){setTimeout(function(){_sqTry(api,n-1);},1200);}else{_sqFail();}}).catch(function(){if(n>0){setTimeout(function(){_sqTry(api,n-1);},1200);}else{_sqFail();}});};
 if(typeof window.ppResolveApi!=='function'){_sqFail();return;}
