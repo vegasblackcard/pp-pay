@@ -42,6 +42,38 @@
   }
 })();
 
+/* ==== Precision progressive card depth and reveal — 2026-12-06 ==== */
+;(function ppProgressiveDepthV1(){
+  if(document.getElementById('pp-progressive-depth-v1'))return;
+  var style=document.createElement('style');
+  style.id='pp-progressive-depth-v1';
+  style.textContent=''
+    +'.pp-products{perspective:1200px}'
+    +'.pp-card{transform-style:preserve-3d;transition:transform 220ms ease,box-shadow 220ms ease,border-color 220ms ease}'
+    +'[data-pp-reveal="pending"]{opacity:0;transform:translateY(12px)}'
+    +'[data-pp-reveal="visible"]{opacity:1;transform:translateY(0)}'
+    +'.pp-card:focus-within{outline:3px solid #4770db;outline-offset:3px}'
+    +'@media (hover:hover) and (pointer:fine){.pp-card:hover{transform:translateY(-5px) rotateX(1deg) rotateY(-1deg);border-color:#abb8e6;box-shadow:0 16px 34px rgba(14,27,77,.16),0 4px 12px rgba(71,112,219,.12)}}'
+    +'@media (prefers-reduced-motion:reduce){.pp-card,[data-pp-reveal]{opacity:1!important;transform:none!important;transition:none!important}}';
+  document.head.appendChild(style);
+
+  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){if(entry.isIntersecting){entry.target.setAttribute('data-pp-reveal','visible');observer.unobserve(entry.target);}});
+  },{rootMargin:'0px 0px -5% 0px',threshold:0.08});
+  function watch(root){
+    var nodes=(root||document).querySelectorAll('.pp-card,.pp-cat-section,#pp-reviews,.pp-faq-item');
+    Array.prototype.forEach.call(nodes,function(node){if(!node.hasAttribute('data-pp-reveal')){node.setAttribute('data-pp-reveal','pending');observer.observe(node);}});
+  }
+  function start(){
+    watch(document);
+    var grid=document.getElementById('pp-pg');
+    if(grid&&'MutationObserver' in window){new MutationObserver(function(){watch(grid);}).observe(grid,{childList:true,subtree:true});}
+    window.setTimeout(function(){Array.prototype.forEach.call(document.querySelectorAll('[data-pp-reveal="pending"]'),function(node){node.setAttribute('data-pp-reveal','visible');});},3500);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
 /* v31-review-capture — customer-accessible review form */
 ;(function(){try{
   var REVIEW_EMAIL='info@precisionusalabs.com';
