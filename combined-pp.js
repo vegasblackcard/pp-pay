@@ -1072,7 +1072,7 @@ var _incomplete=!(String(name).trim()&&String(addr).trim()&&String(phone).trim()
 if(!String(name).trim()&&!String(addr).trim()&&!String(phone).trim()&&!String(email).trim()){return;}
 var now=new Date();
 var ts=now.toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-var oid='PP-'+now.getFullYear()+''+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+now.getDate()+'-'+Math.random().toString(36).substr(2,5).toUpperCase();
+var oid=window._ppOid||('PP-'+now.getFullYear()+''+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+now.getDate()+'-'+Math.random().toString(36).substr(2,5).toUpperCase());
 var fullAddr=addr+(apt?' '+apt:'')+'\n'+city+', '+state+' '+zip;
 var msg=(_incomplete?'\u{26A0}\u{FE0F} INCOMPLETE — no customer/shipping info (likely test or abandoned, NOT shippable)\n\n':'')+'\u{1F6D2} NEW ORDER \u{2014} '+oid+'\n';
 msg+='\u{23F0} '+ts+'\n';
@@ -1101,6 +1101,7 @@ try{localStorage.setItem('pp_last_order',JSON.stringify(orderData));}catch(ls){}
 try{if(!/^Square/.test(String(method))){var _mo={};for(var _k in orderData){_mo[_k]=orderData[_k];}_mo.source='manual_pending';_mo.status='pending_manual';
 fetch('https://bennies-mac-mini-1.tail121a00.ts.net/analytics/api/purchase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_mo)}).catch(function(){});
 window.ppResolveApi().then(function(api){return fetch(api+'/api/record-purchase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_mo)});}).catch(function(){});}}catch(_me){}
+window._ppOid=null;
 return orderData;
 }catch(ec){try{console.log('Order confirmation email error:',ec.message);}catch(ec2){}}
 }catch(e){try{console.log('Order notification error:',e.message);}catch(e2){}}
@@ -1110,11 +1111,11 @@ var shipOk=true,fields=['pp-ship-name','pp-ship-email','pp-ship-phone','pp-ship-
 if(on){for(var i=0;i<fields.length;i++){var f=document.getElementById(fields[i]);if(f){f.style.borderColor=f.value.trim()?'#ddd':'#e74c3c';if(!f.value.trim())shipOk=false;}}}
 var enabled=on&&shipOk;
 if(!shipOk&&on){var cb=document.getElementById('pp-agree');if(cb)cb.checked=false;alert('Please fill in all shipping fields before proceeding.');return;}
-if(enabled){try{window.ppResolveApi().then(function(api){return fetch(api+'/api/email-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:'pp',source:'abandoned_checkout',email:document.getElementById('pp-ship-email').value,meta:{amount:amt,phone:document.getElementById('pp-ship-phone').value,firstOrderCode:'FIRST10',trust:'COA available on request'}})});}).catch(function(){});}catch(e){}var note='Order: ';var cart=ppCart.get();for(var s in cart){var p=ppCart.find(s);if(p)note+=p[0]+' x'+cart[s]+', ';}note+='Ship to: '+document.getElementById('pp-ship-name').value+', '+document.getElementById('pp-ship-addr').value+(document.getElementById('pp-ship-apt').value?' '+document.getElementById('pp-ship-apt').value:'')+', '+document.getElementById('pp-ship-city').value+' '+document.getElementById('pp-ship-state').value+' '+document.getElementById('pp-ship-zip').value+' | Ph: '+document.getElementById('pp-ship-phone').value+' | Email: '+document.getElementById('pp-ship-email').value;
+if(enabled){try{window.ppResolveApi().then(function(api){return fetch(api+'/api/email-capture',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brand:'pp',source:'abandoned_checkout',email:document.getElementById('pp-ship-email').value,meta:{amount:amt,phone:document.getElementById('pp-ship-phone').value,firstOrderCode:'FIRST10',trust:'COA available on request'}})});}).catch(function(){});}catch(e){}var now=new Date();var oid='PP-'+now.getFullYear()+''+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+now.getDate()+'-'+Math.random().toString(36).substr(2,5).toUpperCase();window._ppOid=oid;var note='Precision order '+oid;
 var vUrl='https://venmo.com/u/Vegasvip2?txn=pay&amount='+amt.toFixed(2)+'&note='+encodeURIComponent(note);
 if(v)v.href=vUrl;window._ppShipNote=note;}
 if(v){v.style.background=enabled?'#008CFF':'#ccc';v.style.pointerEvents=enabled?'auto':'none';}if(c){c.style.background=enabled?'#00D632':'#ccc';c.style.pointerEvents=enabled?'auto':'none';c.style.cursor=enabled?'pointer':'default';if(enabled)c.setAttribute('onclick','ppCashConfirm('+amt+')');else c.removeAttribute('onclick');}var cr=document.getElementById('pp-crypto-btn');if(cr){cr.style.background=enabled?'linear-gradient(135deg,#F7931A,#627EEA,#9945FF)':'#ccc';cr.style.pointerEvents=enabled?'auto':'none';cr.style.cursor=enabled?'pointer':'default';}var zl=document.getElementById('pp-zelle-btn');if(zl){zl.style.background=enabled?'#6D1ED4':'#ccc';zl.style.pointerEvents=enabled?'auto':'none';zl.style.cursor=enabled?'pointer':'default';}var sqb=document.getElementById('pp-square-btn');if(sqb){sqb.style.background=enabled?'#0e1b4d':'#ccc';sqb.style.pointerEvents=enabled?'auto':'none';sqb.style.cursor=enabled?'pointer':'default';}var ab=document.getElementById('pp-ach-btn');if(ab){ab.style.background=enabled?'#0e1b4d':'#ccc';ab.style.pointerEvents=enabled?'auto':'none';ab.style.cursor=enabled?'pointer':'default';}};
-window.ppCashConfirm=function(amt){ppNotifyOrder('Cash App',amt);var o=document.createElement('div');o.id='pp-cash-overlay';o.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center';o.innerHTML='<div style="background:#fff;border-radius:16px;padding:28px 24px;max-width:340px;width:90%;text-align:center"><div style="font-size:40px;margin:0 0 12px">\uD83D\uDCB2</div><h2 style="color:#0e1b4d;margin:0 0 8px;font-size:20px">Cash App Payment</h2><p style="color:#555;font-size:14px;margin:0 0 4px">Send exactly:</p><p style="font-size:32px;font-weight:800;color:#00D632;margin:8px 0 16px">$'+amt.toFixed(2)+'</p><a href="https://cash.app/$MillionairesClub777/'+amt.toFixed(2)+'" target="_blank" style="display:block;padding:14px;background:#00D632;color:#fff;border-radius:40px;font-size:16px;font-weight:600;text-decoration:none;margin:0 0 10px">Open Cash App</a><div onclick="document.getElementById(\'pp-cash-overlay\').remove()" style="color:#888;font-size:14px;cursor:pointer">Cancel</div></div>';document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o)o.remove();});};
+window.ppCashConfirm=function(amt){ppNotifyOrder('Cash App',amt);var o=document.createElement('div');o.id='pp-cash-overlay';o.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center';o.innerHTML='<div style="background:#fff;border-radius:16px;padding:28px 24px;max-width:340px;width:90%;text-align:center"><div style="font-size:40px;margin:0 0 12px">\uD83D\uDCB2</div><h2 style="color:#0e1b4d;margin:0 0 8px;font-size:20px">Cash App Payment</h2><p style="color:#555;font-size:14px;margin:0 0 4px">Send exactly:</p><p style="font-size:32px;font-weight:800;color:#00D632;margin:8px 0 16px">$'+amt.toFixed(2)+'</p><p style="color:#555;font-size:13px;margin:0 0 12px">Put your order number or email in the Cash App note.</p><a href="https://cash.app/$MillionairesClub777/'+amt.toFixed(2)+'" target="_blank" style="display:block;padding:14px;background:#00D632;color:#fff;border-radius:40px;font-size:16px;font-weight:600;text-decoration:none;margin:0 0 10px">Open Cash App</a><div onclick="document.getElementById(\'pp-cash-overlay\').remove()" style="color:#888;font-size:14px;cursor:pointer">Cancel</div></div>';document.body.appendChild(o);o.addEventListener('click',function(e){if(e.target===o)o.remove();});};
 window.ppSquareCheckout=function(amt){
 var emailRaw=(document.getElementById('pp-ship-email')||{}).value||'';
 var email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw)?emailRaw:'';
@@ -1138,8 +1139,9 @@ if(!document.getElementById('pp-agree')||!document.getElementById('pp-agree').ch
 var shipOk=true,fields=['pp-ship-name','pp-ship-email','pp-ship-phone','pp-ship-addr','pp-ship-city','pp-ship-state','pp-ship-zip'];
 for(var i=0;i<fields.length;i++){var f=document.getElementById(fields[i]);if(f&&!f.value.trim())shipOk=false;}
 if(!shipOk){alert('Please fill in all shipping fields before proceeding.');return;}
-ppNotifyOrder('Zelle',amt);
 var oid='PP-'+new Date().getFullYear()+''+(new Date().getMonth()+1<10?'0':'')+(new Date().getMonth()+1)+new Date().getDate()+'-'+Math.random().toString(36).substr(2,5).toUpperCase();
+window._ppOid=oid;
+ppNotifyOrder('Zelle',amt);
 var ov=document.createElement('div');ov.id='pp-zelle-overlay';ov.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
 ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:28px 24px;max-width:380px;width:90%;text-align:center"><div style="font-size:40px;margin:0 0 12px;color:#6D1ED4;font-weight:800;font-style:italic;letter-spacing:-1px">Zelle</div><h2 style="color:#0e1b4d;margin:0 0 8px;font-size:20px">Zelle Payment</h2><p style="color:#555;font-size:13px;margin:0 0 4px">Order: '+oid+'</p><p style="color:#555;font-size:14px;margin:0 0 4px">Send exactly:</p><p style="font-size:32px;font-weight:800;color:#6D1ED4;margin:8px 0 16px">$'+amt.toFixed(2)+'</p><div style="background:#f5f0ff;border:1px solid #d4bfff;border-radius:10px;padding:14px;margin:0 0 16px;text-align:left"><p style="font-size:13px;color:#333;margin:0 0 6px;font-weight:700">Send via Zelle to:</p><p style="font-size:15px;color:#6D1ED4;margin:0 0 10px;font-weight:600;word-break:break-all">7029948002</p><p style="font-size:12px;color:#555;margin:0;line-height:1.5">Include your <strong>Order ID: '+oid+'</strong> in the Zelle memo/note.</p></div><p style="font-size:12px;color:#888;margin:0 0 16px;line-height:1.5">Open your bank app, search for Zelle, and send to the number above. Your order will be processed once payment is confirmed.</p><div onclick="document.getElementById(\'pp-zelle-overlay\').remove()" style="display:block;padding:14px;background:#6D1ED4;color:#fff;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer">Got It</div><div onclick="document.getElementById(\'pp-zelle-overlay\').remove()" style="color:#888;font-size:14px;cursor:pointer;margin:12px 0 0">Cancel</div></div>';
 document.body.appendChild(ov);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
@@ -1158,6 +1160,7 @@ if(!shipOk){alert('Please fill in all shipping fields before proceeding.');retur
 var ov=document.createElement('div');ov.id='pp-crypto-overlay';ov.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
 var oid='PP-'+new Date().getFullYear()+''+(new Date().getMonth()+1<10?'0':'')+(new Date().getMonth()+1)+new Date().getDate()+'-'+Math.random().toString(36).substr(2,5).toUpperCase();
 window._ppCryptoOid=oid;
+window._ppOid=oid;
 ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:28px 20px;max-width:420px;width:100%;text-align:center;max-height:90vh;overflow-y:auto"><div style="font-size:36px;margin:0 0 8px">\u20BF</div><h2 style="color:#0e1b4d;margin:0 0 4px;font-size:20px">Pay with Cryptocurrency</h2><p style="color:#555;font-size:13px;margin:0 0 4px">Order: '+oid+'</p><p style="font-size:28px;font-weight:800;color:#0e1b4d;margin:8px 0 16px">$'+amt.toFixed(2)+' USD</p><div id="pp-crypto-loading" style="color:#888;padding:20px">Loading live prices...</div><div id="pp-crypto-coins" style="display:none"></div><div onclick="document.getElementById(\'pp-crypto-overlay\').remove()" style="color:#888;font-size:14px;cursor:pointer;margin:16px 0 0">Cancel</div></div>';
 document.body.appendChild(ov);
 ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
@@ -1174,13 +1177,15 @@ ppSelectCoin('BTC',amt);
 window.ppSelectCoin=function(sym,amt){
 var coins={BTC:{name:'Bitcoin',color:'#F7931A',icon:'\u20BF',decimals:8},ETH:{name:'Ethereum',color:'#627EEA',icon:'\u039E',decimals:6}};
 var c=coins[sym],price=ppCryptoPrices[sym],addr=ppCryptoWallets[sym];
+var det=document.getElementById('pp-crypto-detail');
+if(!(price>0)){if(det)det.textContent='Live price unavailable \u2014 close and try again.';return;}
 var cryptoAmt=price>0?(amt/price).toFixed(c.decimals):'N/A';
 var tabs=document.querySelectorAll('#pp-crypto-tabs button');for(var i=0;i<tabs.length;i++){var ts=tabs[i].id.replace('pp-ct-','');var tc=coins[ts];tabs[i].style.border='2px solid '+(ts===sym?c.color:'#ddd');tabs[i].style.background=ts===sym?c.color+'15':'#fff';tabs[i].style.color=ts===sym?c.color:'#555';}
 var qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(addr);
-var det=document.getElementById('pp-crypto-detail');
 if(det)det.innerHTML='<div style="background:#f8f9fc;border-radius:12px;padding:16px;margin:0 0 12px"><p style="font-size:13px;color:#555;margin:0 0 8px">Send exactly:</p><p style="font-size:22px;font-weight:800;color:'+c.color+';margin:0 0 4px;word-break:break-all">'+cryptoAmt+' '+sym+'</p><p style="font-size:12px;color:#888;margin:0">'+(price>0?'1 '+sym+' = $'+price.toLocaleString():'Price unavailable')+'</p></div><div style="margin:0 0 12px"><img src="'+qrUrl+'" style="width:160px;height:160px;border-radius:8px;border:2px solid #eee" alt="QR Code"></div><div style="background:#f0f1f6;border-radius:10px;padding:12px;margin:0 0 12px"><p style="font-size:11px;color:#888;margin:0 0 6px">'+c.name+' Address:</p><p style="font-size:12px;font-weight:600;color:#0e1b4d;margin:0;word-break:break-all;user-select:all">'+addr+'</p><button onclick="navigator.clipboard.writeText(\''+addr+'\');this.textContent=\'Copied!\';var b=this;setTimeout(function(){b.textContent=\'Copy Address\'},2000)" style="margin:8px 0 0;padding:6px 16px;background:#4770db;color:#fff;border:none;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer">Copy Address</button></div><div style="background:#fff8e1;border-radius:8px;padding:10px;margin:0 0 14px;border:1px solid #ffe082"><p style="font-size:11px;color:#856404;margin:0;line-height:1.5">Send the exact amount shown above. Payments are verified manually. Allow up to 30 minutes for confirmation after network confirmations.</p></div><button onclick="ppCryptoConfirm(\''+sym+'\','+amt+',\''+cryptoAmt+'\')" style="display:block;width:100%;padding:14px;background:'+c.color+';color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer">I\'ve Sent Payment</button>';
 };
 window.ppCryptoConfirm=function(sym,amt,cryptoAmt){
+window._ppOid=window._ppCryptoOid;
 ppNotifyOrder('Crypto ('+sym+')',amt);
 var oid=window._ppCryptoOid||'UNKNOWN';
 var name=document.getElementById('pp-ship-name').value||'';
@@ -1689,15 +1694,25 @@ if(ppShellAttempts>=12)clearInterval(ppShellTimer);
       var btn = this; btn.disabled = true; btn.textContent = 'Processing…'; status.style.color = '#666'; status.textContent = 'Contacting your bank…';
 
       var nameParts = val('pp-ship-name').split(' ');
+      var cartRaw = ppCart.get(), cart = [];
+      for (var sku in cartRaw) { if (Object.prototype.hasOwnProperty.call(cartRaw, sku)) cart.push({ sku: sku, quantity: cartRaw[sku] }); }
+      var shippingOption = (window.ppShipping && ppShipping.selected) || 'standard';
+      var randomBytes = new Uint8Array(24);
+      window.crypto.getRandomValues(randomBytes);
+      var requestId = Array.prototype.map.call(randomBytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
       resolveApi().then(function (PAY_API) {
       return fetch(PAY_API + '/api/moov/ach-transfer', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amountCents: Math.round(amt * 100),
+          requestId: requestId,
+          cart: cart,
+          shippingOption: shippingOption,
           customer: {
             firstName: nameParts[0] || '', lastName: nameParts.slice(1).join(' ') || '',
             email: val('pp-ship-email'), phone: val('pp-ship-phone'),
             orderId: 'PP-' + Date.now().toString(36).toUpperCase(),
+            address: val('pp-ship-addr'), city: val('pp-ship-city'),
+            state: val('pp-ship-state'), postalCode: val('pp-ship-zip'),
           },
           bank: {
             holderName: val('pp-ach-holder') || val('pp-ship-name'),
@@ -1717,7 +1732,7 @@ if(ppShellAttempts>=12)clearInterval(ppShellTimer);
             setTimeout(function () { o.remove(); window.location.href = '/?order=confirmed'; }, 1800);
           } else {
             status.style.color = '#c62828';
-            status.textContent = (res.d && res.d.detail) ? 'Bank declined — check details or use another method.' : 'Payment failed. Try another method.';
+            status.textContent = (res.d && (res.d.detail || res.d.error)) || 'Payment failed. Try another method.';
             btn.disabled = false; btn.textContent = 'Pay $' + amt.toFixed(2);
           }
         })
