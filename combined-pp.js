@@ -45,7 +45,7 @@
 /* v31-review-capture — customer-accessible review form */
 ;(function(){try{
   var REVIEW_EMAIL='info@precisionusalabs.com';
-  var REVIEW_ENDPOINT='https://bennies-mac-mini-1.tail121a00.ts.net/analytics/track';
+  var REVIEW_ENDPOINT='https://bennies-mac-mini-1.tail121a00.ts.net/collect/track';
   function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
   function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';}
   function rating(){var r=document.querySelector('input[name="pp-review-stars"]:checked');return r?r.value:'';}
@@ -216,7 +216,7 @@
       if(!age){document.getElementById('pp-lg-age-label').style.color='#c62828';return;}
       var lead={name:fn+' '+ln,first:fn,last:ln,email:em,consent:consent,age21:true,source:'entry-gate',ts:Date.now(),page:location.pathname};
       try{localStorage.setItem('pp_lead',JSON.stringify(lead));}catch(e){}
-      try{var x=new XMLHttpRequest();x.open('POST','https://bennies-mac-mini-1.tail121a00.ts.net/analytics/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({vid:(localStorage.getItem('pp_vid')||''),event:'lead_capture',detail:lead,ts:Date.now(),page:location.pathname}));}catch(e){}
+      try{var x=new XMLHttpRequest();x.open('POST','https://bennies-mac-mini-1.tail121a00.ts.net/collect/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({vid:(localStorage.getItem('pp_vid')||''),event:'lead_capture',detail:lead,ts:Date.now(),page:location.pathname}));}catch(e){}
       localStorage.setItem(AV_KEY,String(Date.now()));
       gate.remove();
       var avs=document.getElementById('pp-av-style');if(avs)avs.remove();
@@ -368,7 +368,7 @@
    Telegram alerts ONLY for cart adds + checkout starts
    ============================================================ */
 (function(){
-  var ANALYTICS_URL='https://bennies-mac-mini-1.tail121a00.ts.net/analytics';
+  var ANALYTICS_URL='https://bennies-mac-mini-1.tail121a00.ts.net/collect';
   var INTERNAL_KEY='pp_internal_traffic';
   try{
     var internalParam=new URLSearchParams(location.search).get('pp_internal');
@@ -388,7 +388,10 @@
   function getBrowser(){var u=navigator.userAgent;if(u.indexOf('Firefox')>-1)return'Firefox';if(u.indexOf('SamsungBrowser')>-1)return'Samsung';if(u.indexOf('OPR')>-1||u.indexOf('Opera')>-1)return'Opera';if(u.indexOf('Edg')>-1)return'Edge';if(u.indexOf('Chrome')>-1)return'Chrome';if(u.indexOf('Safari')>-1)return'Safari';return'Other';}
   function getOS(){var u=navigator.userAgent;if(u.indexOf('Win')>-1)return'Windows';if(u.indexOf('Mac')>-1)return'macOS';if(u.indexOf('Linux')>-1)return'Linux';if(u.indexOf('Android')>-1)return'Android';if(/iPhone|iPad|iPod/.test(u))return'iOS';return'Other';}
 
-  var vid=getVid(),device=getDevice(),browser=getBrowser(),os=getOS(),sessionStart=Date.now(),geoData=null;
+  var testRun=new URLSearchParams(location.search).get('pp_tracking_test')||'';
+  if(!/^mb147_[A-Za-z0-9_-]{1,80}$/.test(testRun))testRun='';
+  if(testRun)SESSION_KEY='pp_test_session_'+testRun;
+  var vid=testRun?('mb147_test_'+testRun):getVid(),device=getDevice(),browser=getBrowser(),os=getOS(),sessionStart=Date.now(),geoData=null;
   var lastSession=parseInt(localStorage.getItem(SESSION_KEY)||'0',10);
   var isNewSession=(Date.now()-lastSession)>30*60*1000;
   localStorage.setItem(SESSION_KEY,String(Date.now()));
@@ -396,6 +399,7 @@
   function track(event,detail){
     var now=Date.now();
     var payload={vid:vid,event:event,eventId:vid+'_'+event+'_'+now+'_'+Math.random().toString(36).slice(2,8),ts:now,page:location.pathname,detail:detail||null,referrer:document.referrer||'',device:device,browser:browser,os:os,location:geoData};
+    if(testRun){payload.test=true;payload.testRun=testRun;}
     try{var x=new XMLHttpRequest();x.open('POST',ANALYTICS_URL+'/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify(payload));}catch(e){}
     var vd=getVData();if(!vd.events)vd.events=[];vd.events.push({type:event,ts:payload.ts,detail:detail,page:payload.page});
     if(vd.events.length>500)vd.events=vd.events.slice(-500);vd.lastSeen=payload.ts;saveVData(vd);
@@ -466,7 +470,7 @@
   // Time on site tracking (every 60s)
   setInterval(function(){track('time_update',Date.now()-sessionStart);localStorage.setItem(SESSION_KEY,String(Date.now()));},60000);
   // Final time on unload
-  window.addEventListener('beforeunload',function(){try{navigator.sendBeacon(ANALYTICS_URL+'/track',JSON.stringify({vid:vid,event:'time_update',ts:Date.now(),page:location.pathname,detail:Date.now()-sessionStart,device:device,browser:browser,os:os,location:geoData}));}catch(e){}});
+  window.addEventListener('beforeunload',function(){try{navigator.sendBeacon(ANALYTICS_URL+'/track',JSON.stringify(Object.assign({vid:vid,event:'time_update',ts:Date.now(),page:location.pathname,detail:Date.now()-sessionStart,device:device,browser:browser,os:os,location:geoData},testRun?{test:true,testRun:testRun}:{})));}catch(e){}});
 })();
 
 /* ============================================================
