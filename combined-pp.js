@@ -400,6 +400,8 @@
     var now=Date.now();
     var payload={vid:vid,event:event,eventId:vid+'_'+event+'_'+now+'_'+Math.random().toString(36).slice(2,8),ts:now,page:location.pathname,detail:detail||null,referrer:document.referrer||'',device:device,browser:browser,os:os,location:geoData};
     if(testRun){payload.test=true;payload.testRun=testRun;}
+    // MB-147: promo landings share the validated write-only telemetry path.
+    if(event==='page_view'){try{var _pq=new URLSearchParams(location.search),_pc=(_pq.get('promo')||'').toUpperCase(),_ps=_pq.get('src')||'';if(/^[A-Z0-9_-]{1,40}$/.test(_pc)&&/^[A-Za-z0-9_. -]{0,60}$/.test(_ps)){var _pp=Object.assign({},payload,{event:'promo_visit',eventId:payload.eventId+'_promo',code:_pc,source:_ps});var _px=new XMLHttpRequest();_px.open('POST',ANALYTICS_URL+'/track',true);_px.setRequestHeader('Content-Type','application/json');_px.send(JSON.stringify(_pp));}}catch(e){}}
     try{var x=new XMLHttpRequest();x.open('POST',ANALYTICS_URL+'/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify(payload));}catch(e){}
     var vd=getVData();if(!vd.events)vd.events=[];vd.events.push({type:event,ts:payload.ts,detail:detail,page:payload.page});
     if(vd.events.length>500)vd.events=vd.events.slice(-500);vd.lastSeen=payload.ts;saveVData(vd);
