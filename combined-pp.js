@@ -1,709 +1,610 @@
 
 (function(){
-/* MB148: preserve scalable mobile layout and readable shared legal footer. */
 ;(function(){function fix(){var m=document.querySelector('meta[name="viewport"]');if(m)m.setAttribute('content','width=device-width, initial-scale=1');if(!document.getElementById('pp-shared-footer-contrast')){var st=document.createElement('style');st.id='pp-shared-footer-contrast';st.textContent='body #pp-footer,body #SITE_FOOTER,body #SITE_FOOTER [id^=comp-]{background-color:#0e1b4d!important}body #SITE_FOOTER *,body #SITE_FOOTER a{color:#fff!important;-webkit-text-fill-color:#fff!important}body #pp-footer span,body #pp-footer a,body #pp-footer #pp-ruo-footer{color:#fff!important;-webkit-text-fill-color:#fff!important}';document.head.appendChild(st);}document.querySelectorAll('img[alt]').forEach(function(im){if(/DSIP/i.test(im.alt)&&/peptides?/i.test(im.alt))im.alt=im.alt.replace(/peptides?/gi,'compound');});}fix();document.addEventListener('DOMContentLoaded',fix);var n=0,t=setInterval(function(){fix();if(++n>=30)clearInterval(t);},500);})();
-
-/* Wix can keep the old document alive during client-side route changes. The
-   storefront is route-initialized, so force one real document load whenever
-   Wix changes the pathname underneath the running bundle. */
 ;(function(){try{
-  var loadedPath=(location.pathname.replace(/\/+$/,'')||'/');
-  var reloading=false;
-  function recoverRoute(){
-    var currentPath=(location.pathname.replace(/\/+$/,'')||'/');
-    if(reloading||currentPath===loadedPath)return;
-    reloading=true;
-    location.reload();
-  }
-  addEventListener('popstate',recoverRoute);
-  setInterval(recoverRoute,250);
-}catch(e){}})();
-
-/* Start the homepage hero request before the storefront DOM is assembled. */
-;(function(){try{
-  var origin=document.createElement('link');
-  origin.rel='preconnect';
-  origin.href='https://cdn.jsdelivr.net';
-  origin.crossOrigin='anonymous';
-  document.head.appendChild(origin);
-  if(location.pathname!=='/'&&location.pathname!=='')return;
-  var hero=document.createElement('link');
-  hero.rel='preload';
-  hero.as='image';
-  hero.setAttribute('fetchpriority','high');
-  hero.href='https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp';
-  hero.setAttribute('imagesrcset','https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-480.webp 480w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp 720w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-1080.webp 1080w');
-  hero.setAttribute('imagesizes','100vw');
-  document.head.appendChild(hero);
-}catch(e){}})();
-
-/* ============================================================
-   GOOGLE SEARCH CONSOLE VERIFICATION + BING WEBMASTER TOOLS
-   ============================================================ */
-(function(){
-  if(!document.querySelector('meta[name="google-site-verification"]')){
-    var m=document.createElement('meta');m.name='google-site-verification';m.content='cZwmBHpF2_GZzsyDc-ZV6GazfNE6rvkW8oB1o8aKeos';document.head.appendChild(m);
-  }
-})();
-
-/* v31-review-capture — customer-accessible review form */
-;(function(){try{
-  var REVIEW_EMAIL='info@precisionusalabs.com';
-  var REVIEW_ENDPOINT='https://bennies-mac-mini-1.tail121a00.ts.net/collect/track';
-  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
-  function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';}
-  function rating(){var r=document.querySelector('input[name="pp-review-stars"]:checked');return r?r.value:'';}
-  function fingerprint(detail){
-    var s=[detail.name,detail.contact,detail.review].join('|').toLowerCase().replace(/\s+/g,' ').trim();
-    var h=2166136261;
-    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
-    return 'review_'+(h>>>0).toString(36);
-  }
-  function sendTrack(detail,eventId){try{
-    var now=Date.now();
-    var payload={vid:localStorage.getItem('pp_vid')||'',event:'review_submission',eventId:eventId,ts:now,page:location.pathname,detail:detail,referrer:document.referrer||''};
-    fetch(REVIEW_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).catch(function(){});
-  }catch(e){}}
-  function openReviewForm(){
-    if(document.getElementById('pp-review-overlay'))return;
-    var ov=document.createElement('div');
-    ov.id='pp-review-overlay';
-    ov.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(8,13,35,.78);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
-    ov.innerHTML='<div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 22px 80px rgba(0,0,0,.35);position:relative">'+
-      '<button id="pp-review-close" aria-label="Close review form" style="position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:30px;line-height:1;color:#0e1b4d;cursor:pointer">&times;</button>'+
-      '<h2 style="font-family:Archivo,sans-serif;color:#0e1b4d;font-size:24px;margin:0 0 6px;text-align:center">Leave a Review</h2>'+
-      '<p style="font-size:13px;color:#667;text-align:center;margin:0 0 18px;line-height:1.5">Share your honest experience. Reviews are checked before they appear on the site.</p>'+
-      '<label style="font-size:12px;font-weight:800;color:#0e1b4d">Name shown publicly</label>'+
-      '<input id="pp-review-name" placeholder="Example: Maggie R." style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;box-sizing:border-box">'+
-      '<label style="font-size:12px;font-weight:800;color:#0e1b4d">Email or phone for verification</label>'+
-      '<input id="pp-review-contact" placeholder="Only used to verify the review" style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;box-sizing:border-box">'+
-      '<label style="font-size:12px;font-weight:800;color:#0e1b4d">Product</label>'+
-      '<select id="pp-review-product" style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;box-sizing:border-box;background:#fff">'+
-        '<option>GHKCU Copper Serum</option><option>Research Starter Kit</option><option>Wolverine Stack</option><option>BPC-157</option><option>NAD+</option><option>MOTS-c</option><option>Other Precision Labs Product</option>'+
-      '</select>'+
-      '<div style="font-size:12px;font-weight:800;color:#0e1b4d;margin:0 0 6px">Rating</div>'+
-      '<div id="pp-review-stars" style="display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap">'+
-        [5,4,3,2,1].map(function(n){return '<label style="border:1px solid #d9deea;border-radius:999px;padding:8px 10px;cursor:pointer;font-size:14px;color:#0e1b4d;background:#f8f9fc"><input type="radio" name="pp-review-stars" value="'+n+'" '+(n===5?'checked':'')+'> '+Array(n+1).join('★')+'</label>';}).join('')+
-      '</div>'+
-      '<label style="font-size:12px;font-weight:800;color:#0e1b4d">Review</label>'+
-      '<textarea id="pp-review-text" rows="5" placeholder="Tell us what you liked, what product you used, and anything we can improve." style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;line-height:1.45;box-sizing:border-box"></textarea>'+
-      '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#555;line-height:1.4;margin:0 0 14px"><input id="pp-review-consent" type="checkbox" style="margin-top:2px"><span>I confirm this is my honest experience and Precision Labs may publish my first name/last initial, product, rating, and review after approval.</span></label>'+
-      '<button id="pp-review-submit" style="width:100%;padding:14px;border:0;border-radius:40px;background:#0e1b4d;color:#fff;font-size:16px;font-weight:800;cursor:pointer">Submit Review</button>'+
-      '<div id="pp-review-status" style="min-height:18px;text-align:center;font-size:12px;color:#667;margin:10px 0 0"></div>'+
-    '</div>';
-    document.body.appendChild(ov);
-    ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
-    document.getElementById('pp-review-close').onclick=function(){ov.remove();};
-    document.getElementById('pp-review-submit').onclick=function(){
-      var status=document.getElementById('pp-review-status');
-      var submit=document.getElementById('pp-review-submit');
-      var data={name:val('pp-review-name'),contact:val('pp-review-contact'),product:val('pp-review-product'),rating:rating(),review:val('pp-review-text'),consent:!!document.getElementById('pp-review-consent').checked,createdAt:new Date().toISOString()};
-      if(data.name.length<2){status.style.color='#c62828';status.textContent='Please enter the display name.';return;}
-      if(data.contact.length<5){status.style.color='#c62828';status.textContent='Please add an email or phone so we can verify it.';return;}
-      if(!data.rating){status.style.color='#c62828';status.textContent='Please select a rating.';return;}
-      if(data.review.length<20){status.style.color='#c62828';status.textContent='Please write at least a sentence or two.';return;}
-      if(!data.consent){status.style.color='#c62828';status.textContent='Please approve publishing after review.';return;}
-      var eventId=fingerprint(data);
-      try{
-        if(localStorage.getItem('pp_review_sent_'+eventId)){
-          status.style.color='#2e7d32';status.textContent='We already received this review. Thank you.';return;
-        }
-        var arr=JSON.parse(localStorage.getItem('pp_pending_reviews')||'[]');arr.push(data);localStorage.setItem('pp_pending_reviews',JSON.stringify(arr.slice(-20)));
-        localStorage.setItem('pp_review_sent_'+eventId,data.createdAt);
-      }catch(e){}
-      submit.disabled=true;submit.textContent='Submitted';submit.style.opacity='.7';
-      sendTrack(data,eventId);
-      var body='Precision Labs Review Submission%0A%0AName: '+encodeURIComponent(data.name)+'%0AContact: '+encodeURIComponent(data.contact)+'%0AProduct: '+encodeURIComponent(data.product)+'%0ARating: '+encodeURIComponent(data.rating)+' stars%0A%0AReview:%0A'+encodeURIComponent(data.review)+'%0A%0AConsent to publish after approval: yes';
-      try{navigator.clipboard&&navigator.clipboard.writeText('Precision Labs Review\\nName: '+data.name+'\\nContact: '+data.contact+'\\nProduct: '+data.product+'\\nRating: '+data.rating+' stars\\nReview: '+data.review).catch(function(){});}catch(e){}
-      status.style.color='#2e7d32';
-      status.textContent='Review captured. Your email app will open so you can send it to Precision Labs.';
-      setTimeout(function(){location.href='mailto:'+REVIEW_EMAIL+'?subject=Precision%20Labs%20Review%20Submission&body='+body;},450);
-    };
-  }
-  window.ppOpenReviewForm=openReviewForm;
-  function addReviewCta(){
-    var sec=document.getElementById('pp-reviews');
-    if(!sec||document.getElementById('pp-review-cta'))return false;
-    var c=document.createElement('div');
-    c.id='pp-review-cta';
-    c.style.cssText='margin:18px auto 0;max-width:720px;background:#fff;border:1px solid #dfe4f0;border-radius:16px;padding:18px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)';
-    c.innerHTML='<h3 style="font-family:Archivo,sans-serif;color:#0e1b4d;font-size:18px;margin:0 0 6px">Used our Copper Serum?</h3><p style="font-size:13px;color:#555;line-height:1.5;margin:0 0 14px">Customers can now submit their own verified review for approval.</p><button type="button" id="pp-review-open" style="padding:12px 24px;border:0;border-radius:40px;background:#4770db;color:#fff;font-size:14px;font-weight:800;cursor:pointer">Leave a Review</button>';
-    sec.appendChild(c);
-    document.getElementById('pp-review-open').onclick=openReviewForm;
-    return true;
-  }
-  function boot(){
-    addReviewCta();
-    if(/[?&]review=1/i.test(location.search)||/leave-review|pp-review/i.test(location.hash))setTimeout(openReviewForm,900);
-    var n=0,iv=setInterval(function(){n++;if(addReviewCta()||n>20)clearInterval(iv);},700);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-}catch(e){}})();
-
-/* ============================================================
-   SEO META TAGS — title, description, Open Graph, Twitter Card
-   ============================================================ */
-(function(){
-  var _isHome=(function(){var p=location.pathname.replace(/\/+$/,'');return p===''||p==='/'||p==='/home';})();
-  var SEO_TITLE='Precision Labs | Research Compounds & Lab Documentation';
-  var metas=[
-    ['description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
-    ['keywords','research compounds, laboratory materials, BPC-157, TB-500, Semaglutide, Retatrutide, veteran owned research supplier, Precision Labs, NAD+, GHK-Cu, Ipamorelin, Tirzepatide, research chemicals, lab documentation'],
-    ['robots','index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'],
-    ['og:title','Precision Labs | Research Compounds & Lab Documentation'],
-    ['og:description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
-    ['og:url','https://www.precisionusalabs.com'],
-    ['og:type','website'],
-    ['og:site_name','Precision Labs'],
-    ['og:image','https://static.wixstatic.com/media/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png/v1/fill/w_1200,h_630,al_c,q_85,enc_auto/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png'],
-    ['og:image:width','1200'],
-    ['og:image:height','630'],
-    ['og:locale','en_US'],
-    ['twitter:card','summary_large_image'],
-    ['twitter:title','Precision Labs | Research Compounds & Lab Documentation'],
-    ['twitter:description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
-    ['twitter:image','https://static.wixstatic.com/media/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png/v1/fill/w_1200,h_630,al_c,q_85,enc_auto/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png']
-  ];
-  function applySeoMeta(){
-    if(_isHome){
-      var t=document.querySelector('title');
-      if(t)t.textContent=SEO_TITLE;
-      else{var nt=document.createElement('title');nt.textContent=SEO_TITLE;document.head.appendChild(nt);}
-    }
-    metas.forEach(function(m){
-      var attr=m[0].startsWith('og:')?'property':'name';
-      var sel='meta['+attr+'="'+m[0]+'"]';
-      var found=document.querySelectorAll(sel);
-      var el=found[0];
-      if(!el){el=document.createElement('meta');el.setAttribute(attr,m[0]);document.head.appendChild(el);}
-      el.setAttribute('content',m[1]);
-      for(var i=1;i<found.length;i++)found[i].remove();
-    });
-  }
-  /* 2026-12-22: disabled — Wix page SEO (title/description/OG/Twitter) is authoritative; this block overwrote the updated tags after load. */
-})();
-
-/* ============================================================
-   AGE VERIFICATION GATE — runs FIRST, blocks page until verified
-   ============================================================ */
-(function(){
-  // Search and social crawlers must see the public page content without an
-  // interaction-only overlay. Human visitors still receive age verification.
-  var crawlerUA=/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|whatsapp|google-inspectiontool|lighthouse/i;
-  if(crawlerUA.test(navigator.userAgent||''))return;
-  var AV_KEY='pp_age_verified';
-  var stored=localStorage.getItem(AV_KEY);
-  if(stored){
-    var ts=parseInt(stored,10);
-    if(!isNaN(ts)&&(Date.now()-ts)<30*24*60*60*1000)return; // verified within 30 days
-  }
-  // Block page immediately
-  var avStyle=document.createElement('style');
-  avStyle.id='pp-av-style';
-  avStyle.textContent='body{overflow:hidden!important}#pp-age-gate{position:fixed;inset:0;z-index:999999;background:rgba(14,27,77,0.95);display:flex;align-items:center;justify-content:center;font-family:Archivo,Questrial,sans-serif}#pp-age-gate *{box-sizing:border-box}#pp-av-box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:16px;max-width:420px;width:90%;padding:36px 28px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.4)}#pp-av-box h2{font-family:Archivo,sans-serif;font-size:22px;font-weight:700;color:#0e1b4d;margin:0 0 6px}#pp-av-box .pp-av-brand{font-family:Archivo,sans-serif;font-size:20px;font-weight:700;color:#0e1b4d;letter-spacing:1px;margin:0 0 20px;display:block}#pp-av-box .pp-av-line{width:60px;height:3px;background:#4770db;margin:0 auto 18px;border-radius:2px}#pp-av-box p{font-size:14px;color:#555;line-height:1.6;margin:0 0 24px}#pp-av-enter{display:block;width:100%;padding:14px;background:#4770db;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;margin:0 0 10px;transition:background .2s}#pp-av-enter:hover{background:#3558b8}#pp-av-exit{display:block;width:100%;padding:14px;background:#ddd;color:#555;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}#pp-av-exit:hover{background:#ccc}';
-  (document.head||document.documentElement).appendChild(avStyle);
-
-  function showGate(){
-    if(document.getElementById('pp-age-gate'))return;
-    var gate=document.createElement('div');
-    gate.id='pp-age-gate';
-    gate.innerHTML='<div id="pp-av-box"><span class="pp-av-brand">Precision Labs</span><div class="pp-av-line"></div><h2>Research Products</h2><p><strong>Verify to Enter</strong> \u2014 You must be 21 or older. Products are for laboratory research only.</p><input id="pp-lg-first" aria-label="First name" type="text" placeholder="First name" autocomplete="given-name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 10px;box-sizing:border-box"><input id="pp-lg-last" aria-label="Last name" type="text" placeholder="Last name" autocomplete="family-name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 10px;box-sizing:border-box"><input id="pp-lg-email" aria-label="Email" type="email" placeholder="Email" autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 12px;box-sizing:border-box"><label id="pp-lg-age-label" style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:13px;color:#333;margin:0 0 8px;line-height:1.4"><input id="pp-lg-age" type="checkbox" style="margin-top:2px;flex-shrink:0"><span>I confirm I am 21 or older.</span></label><label id="pp-lg-clabel" style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:12px;color:#555;margin:0 0 4px;line-height:1.4"><input id="pp-lg-consent" type="checkbox" style="margin-top:2px;flex-shrink:0"><span>Send me optional updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label><button id="pp-av-enter">Enter Site</button><button id="pp-av-exit">I am under 21 \u2014 Exit</button></div>';
-    (document.body||document.documentElement).appendChild(gate);
-    document.getElementById('pp-av-enter').onclick=function(){
-      var fn=(document.getElementById('pp-lg-first').value||'').trim();
-      var ln=(document.getElementById('pp-lg-last').value||'').trim();
-      var em=(document.getElementById('pp-lg-email').value||'').trim();
-      var consent=document.getElementById('pp-lg-consent').checked;
-      var age=document.getElementById('pp-lg-age').checked;
-      if(!fn||!ln){document.getElementById('pp-lg-first').style.border='2px solid #c62828';document.getElementById('pp-lg-last').style.border='2px solid #c62828';return;}
-      if(em.indexOf('@')<1){document.getElementById('pp-lg-email').style.border='2px solid #c62828';return;}
-      if(!age){document.getElementById('pp-lg-age-label').style.color='#c62828';return;}
-      var lead={name:fn+' '+ln,first:fn,last:ln,email:em,consent:consent,age21:true,source:'entry-gate',ts:Date.now(),page:location.pathname};
-      try{localStorage.setItem('pp_lead',JSON.stringify(lead));}catch(e){}
-      try{var x=new XMLHttpRequest();x.open('POST','https://bennies-mac-mini-1.tail121a00.ts.net/collect/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({vid:(localStorage.getItem('pp_vid')||''),event:'lead_capture',detail:lead,ts:Date.now(),page:location.pathname}));}catch(e){}
-      localStorage.setItem(AV_KEY,String(Date.now()));
-      gate.remove();
-      var avs=document.getElementById('pp-av-style');if(avs)avs.remove();
-      document.body.style.overflow='';
-    };
-    document.getElementById('pp-av-exit').onclick=function(){
-      window.location.href='https://www.google.com';
-    };
-  }
-  if(document.body)showGate();
-  else document.addEventListener('DOMContentLoaded',showGate);
-})();
-
-/* ============================================================
-   HIDE WIX NATIVE "Precision Labs" DESCRIPTION SECTION
-   The Wix editor has a native section with old boilerplate text.
-   We hide it so only our injected content shows.
-   ============================================================ */
-(function(){
-  var css = document.createElement('style');
-  css.textContent = '#comp-mmehnaac { display:none!important; } #comp-mmehnabu { display:none!important; }';
-  (document.head||document.documentElement).appendChild(css);
-  // Also try to remove after DOM loads
-  function hideWixSection(){
-    var s = document.getElementById('comp-mmehnaac');
-    if(s) s.style.display='none';
-    var s2 = document.getElementById('comp-mmehnabu');
-    if(s2) s2.style.display='none';
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hideWixSection);
-  else hideWixSection();
-  // Retry in case Wix loads it late
-  setTimeout(hideWixSection, 1000);
-  setTimeout(hideWixSection, 3000);
-})();
-
-/* ============================================================
-   HIDE WIX NATIVE CONTACT FORM + SAN FRANCISCO GOOGLE MAP
-   The native template contact block is still rendered on the live site.
-   Hide those Wix components and replace contact content with branded info.
-   ============================================================ */
-(function(){try{
-  var IDS=[
-    'comp-mmh870bo','comp-mmh870dn','comp-mmh870d11','comp-mmh870d32',
-    'comp-mmh870db2','comp-mmh870dc2','comp-mmh870dd','comp-mmh870dh',
-    'comp-mmh870dg1','comp-mmh870c8','comp-mmh870cc2','comp-mmh870cm1',
-    'comp-mmh870cn4','comp-mmh870co1','comp-mmh870co6','comp-mmh870cp6',
-    'comp-mmh870cp11','comp-mmh870cq6','comp-mmh870dl','comp-mmh7r3dd',
-    'comp-mmh7r3el1','comp-mmh7r3ep2','comp-mmh7r3f22','comp-mmh7r3eg',
-    'comp-mmh7r3f8'
-  ];
-  function cssId(id){return '#'+id;}
-  var st=document.createElement('style');
-  st.id='pp-contact-hard-hide';
-  st.textContent=IDS.map(cssId).join(',')+'{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;height:0!important;min-height:0!important;overflow:hidden!important} iframe[src*="google.com/maps"], iframe[src*="maps.google"], [data-testid*="google"], [aria-label*="Google Map"]{display:none!important;visibility:hidden!important}';
-  (document.head||document.documentElement).appendChild(st);
-  function hide(el){
-    if(!el)return;
-    el.style.setProperty('display','none','important');
-    el.style.setProperty('visibility','hidden','important');
-    el.style.setProperty('opacity','0','important');
-    el.style.setProperty('height','0','important');
-    el.style.setProperty('min-height','0','important');
-    el.style.setProperty('overflow','hidden','important');
-    el.setAttribute('aria-hidden','true');
-  }
-  function legacyText(el){
-    var t=(el&&el.textContent||'').replace(/\s+/g,' ').trim();
-    return /Contact form|San Francisco|Civic Center|Mission Bay|Golden Gate|Hayes Valley/i.test(t);
-  }
-  function removeLegacyContact(){
-    for(var i=0;i<IDS.length;i++)hide(document.getElementById(IDS[i]));
-    var maps=document.querySelectorAll('iframe[src*="google.com/maps"],iframe[src*="maps.google"],[aria-label*="Google Map"],[data-testid*="google"]');
-    for(var m=0;m<maps.length;m++){
-      var p=maps[m];
-      for(var d=0;d<5&&p&&p!==document.body;d++){if(/^comp-/.test(p.id||'')||legacyText(p)){hide(p);break;}p=p.parentElement;}
-      hide(maps[m]);
-    }
-    var nodes=document.querySelectorAll('section,div');
-    for(var n=0;n<nodes.length;n++){
-      if(legacyText(nodes[n])&&nodes[n].querySelector('input,textarea,iframe,button'))hide(nodes[n]);
-    }
-    if(location.pathname.replace(/\/+$/,'')==='/contact'&&!document.getElementById('pp-contact')){
-      var boot=window.initContact||null;
-      if(typeof boot==='function')boot();
-    }
-  }
-  function addHomeContact(){
-    var p=location.pathname.replace(/\/+$/,'')||'/';
-    if(p!=='/'&&p!=='/home')return;
-    return;
-    if(document.getElementById('pp-clean-contact'))return;
-    if(!document.body)return;
-    var anchor=document.getElementById('pp-footer')||document.querySelector('footer,[data-mesh-id$="SITE_FOOTERinlineContent"],#SITE_FOOTER');
-    if(!anchor)return;
-    var d=document.createElement('section');
-    d.id='pp-clean-contact';
-    d.style.cssText='position:relative;z-index:9000;background:#fff;padding:32px 18px;margin:0 auto;font-family:Questrial,Arial,sans-serif;text-align:center;border-top:1px solid #e5e7eb';
-    d.innerHTML='<h2 style="font-family:Archivo,Arial,sans-serif;font-size:26px;color:#0e1b4d;margin:0 0 8px">Contact Precision Labs</h2><p style="font-size:14px;color:#555;margin:0 0 14px">Veteran-owned research support based in Las Vegas, Nevada.</p><p style="margin:0;line-height:1.8"><span style="color:#0e1b4d;font-weight:700">3200 S Las Vegas Blvd, Las Vegas, NV 89109</span><br><a href="mailto:info@precisionusalabs.com" style="color:#4770db;font-weight:700">info@precisionusalabs.com</a><br><a href="tel:+17253396023" style="color:#0e1b4d;font-weight:700">(725) 339-6023</a></p>';
-    anchor.appendChild(d);
-  }
-  function run(){removeLegacyContact();addHomeContact();}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-  var tries=0,iv=setInterval(function(){tries++;run();if(tries>=30)clearInterval(iv);},500);
-  try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
-}catch(e){}})();
-
-/* ============================================================
-   GOOGLE ANALYTICS (GA4)
-   ============================================================ */
-(function(){
-  var GA_ID='G-3CJLDN3EK8';
-  if(window.__ppGa4Initialized)return;
-  window.__ppGa4Initialized=true;
-  window.dataLayer=window.dataLayer||[];
-  function gtag(){dataLayer.push(arguments);}
-  window.gtag=gtag;
-  gtag('js',new Date());
-  gtag('config',GA_ID);
-  function loadGa(){
-    if(document.querySelector('script[data-pp-ga4]'))return;
-    var gs=document.createElement('script');
-    gs.async=true;gs.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;gs.setAttribute('data-pp-ga4',GA_ID);
-    document.head.appendChild(gs);
-  }
-  if(document.readyState==='complete')setTimeout(loadGa,1500);
-  else window.addEventListener('load',function(){setTimeout(loadGa,1500);},{once:true});
-})();
-
-/* ============================================================
-   FACEBOOK PIXEL — disabled until configured
-   ============================================================ */
-(function(){
-  var FB_ID='XXXXXXXXXX';
-  if(!FB_ID||FB_ID==='XXXXXXXXXX')return;
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
-  (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init',FB_ID);
-  fbq('track','PageView');
-})();
-
-/* ============================================================
-   VISITOR TRACKER — Comprehensive analytics for ALL visitors
-   Tracks every page view, product view, cart add, checkout
-   Sends data to PP Analytics Server via Tailscale Funnel
-   Telegram alerts ONLY for cart adds + checkout starts
-   ============================================================ */
-(function(){
-  var ANALYTICS_URL='https://bennies-mac-mini-1.tail121a00.ts.net/collect';
-  var INTERNAL_KEY='pp_internal_traffic';
-  try{
-    var internalParam=new URLSearchParams(location.search).get('pp_internal');
-    if(internalParam==='1')localStorage.setItem(INTERNAL_KEY,'1');
-    if(internalParam==='0')localStorage.removeItem(INTERNAL_KEY);
-    if(localStorage.getItem(INTERNAL_KEY)==='1')return;
-  }catch(e){}
-  var VID_KEY='pp_vid';
-  var VDATA_KEY='pp_vdata';
-  var HL_SENT='pp_hl_sent';
-  var SESSION_KEY='pp_session_ts';
-
-  function getVid(){var v=localStorage.getItem(VID_KEY);if(!v){v='v_'+Date.now().toString(36)+'_'+Math.random().toString(36).substr(2,8);localStorage.setItem(VID_KEY,v);}return v;}
-  function getVData(){try{return JSON.parse(localStorage.getItem(VDATA_KEY))||{};}catch(e){return {};}}
-  function saveVData(d){localStorage.setItem(VDATA_KEY,JSON.stringify(d));}
-  function getDevice(){var u=navigator.userAgent;if(/iPad|Android(?!.*Mobile)/i.test(u))return'Tablet';if(/Mobile|iPhone|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(u))return'Mobile';return'Desktop';}
-  function getBrowser(){var u=navigator.userAgent;if(u.indexOf('Firefox')>-1)return'Firefox';if(u.indexOf('SamsungBrowser')>-1)return'Samsung';if(u.indexOf('OPR')>-1||u.indexOf('Opera')>-1)return'Opera';if(u.indexOf('Edg')>-1)return'Edge';if(u.indexOf('Chrome')>-1)return'Chrome';if(u.indexOf('Safari')>-1)return'Safari';return'Other';}
-  function getOS(){var u=navigator.userAgent;if(u.indexOf('Win')>-1)return'Windows';if(u.indexOf('Mac')>-1)return'macOS';if(u.indexOf('Linux')>-1)return'Linux';if(u.indexOf('Android')>-1)return'Android';if(/iPhone|iPad|iPod/.test(u))return'iOS';return'Other';}
-
-  var testRun=new URLSearchParams(location.search).get('pp_tracking_test')||'';
-  if(!/^mb147_[A-Za-z0-9_-]{1,80}$/.test(testRun))testRun='';
-  if(testRun)SESSION_KEY='pp_test_session_'+testRun;
-  var vid=testRun?('mb147_test_'+testRun):getVid(),device=getDevice(),browser=getBrowser(),os=getOS(),sessionStart=Date.now(),geoData=null;
-  var lastSession=parseInt(localStorage.getItem(SESSION_KEY)||'0',10);
-  var isNewSession=(Date.now()-lastSession)>30*60*1000;
-  localStorage.setItem(SESSION_KEY,String(Date.now()));
-
-  function track(event,detail){
-    var now=Date.now();
-    var payload={vid:vid,event:event,eventId:vid+'_'+event+'_'+now+'_'+Math.random().toString(36).slice(2,8),ts:now,page:location.pathname,detail:detail||null,referrer:document.referrer||'',device:device,browser:browser,os:os,location:geoData};
-    if(testRun){payload.test=true;payload.testRun=testRun;}
-    // MB-147: promo landings share the validated write-only telemetry path.
-    if(event==='page_view'){try{var _pq=new URLSearchParams(location.search),_pc=(_pq.get('promo')||'').toUpperCase(),_ps=_pq.get('src')||'';if(/^[A-Z0-9_-]{1,40}$/.test(_pc)&&/^[A-Za-z0-9_. -]{0,60}$/.test(_ps)){var _pp=Object.assign({},payload,{event:'promo_visit',eventId:payload.eventId+'_promo',code:_pc,source:_ps});var _px=new XMLHttpRequest();_px.open('POST',ANALYTICS_URL+'/track',true);_px.setRequestHeader('Content-Type','application/json');_px.send(JSON.stringify(_pp));}}catch(e){}}
-    try{var x=new XMLHttpRequest();x.open('POST',ANALYTICS_URL+'/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify(payload));}catch(e){}
-    var vd=getVData();if(!vd.events)vd.events=[];vd.events.push({type:event,ts:payload.ts,detail:detail,page:payload.page});
-    if(vd.events.length>500)vd.events=vd.events.slice(-500);vd.lastSeen=payload.ts;saveVData(vd);
-  }
-
-  function fetchGeo(){try{var x=new XMLHttpRequest();x.open('GET','https://ipapi.co/json/',true);x.timeout=5000;x.onload=function(){try{var d=JSON.parse(x.responseText);if(d&&d.ip){geoData={ip:d.ip,country:d.country_name,regionName:d.region,city:d.city,zip:d.postal,lat:d.latitude,lon:d.longitude,timezone:d.timezone,isp:d.org};track('geo_update',geoData);}}catch(e){}};x.send();}catch(e){}}
-
-  function alreadySent(reason){var sent=[];try{sent=JSON.parse(localStorage.getItem(HL_SENT))||[];}catch(e){}var today=new Date().toISOString().slice(0,10);var key=today+'_'+reason;if(sent.indexOf(key)>-1)return true;sent.push(key);localStorage.setItem(HL_SENT,JSON.stringify(sent));return false;}
-
-  function sendTelegramAlert(reason,details){
-    return;  // TELEGRAM DISABLED
-    if(alreadySent(reason))return;
-    var now=new Date();var ts=now.toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
-    var vd=getVData(),pv=[];(vd.events||[]).forEach(function(e){if(e.type==='product_view'&&pv.indexOf(e.detail)===-1)pv.push(e.detail);});
-    var locStr=geoData?geoData.city+', '+geoData.regionName+', '+geoData.country:'Unknown';
-    var msg='\uD83D\uDED2 HIGH-VALUE LEAD\n\u23F0 '+ts+'\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n';
-    msg+='\uD83C\uDFAF Trigger: '+reason+'\n';
-    if(details)msg+='\uD83D\uDCCB Details: '+details+'\n';
-    msg+='\uD83D\uDC41 Products Viewed ('+pv.length+'): '+(pv.join(', ')||'None')+'\n';
-    msg+='\uD83D\uDCCD Location: '+locStr+'\n';
-    msg+='\uD83D\uDD17 Referrer: '+(document.referrer||'Direct')+'\n';
-    msg+='\uD83D\uDCF1 Device: '+device+' / '+browser+' / '+os+'\n';
-    msg+='\uD83D\uDD51 Time on site: '+Math.round((Date.now()-sessionStart)/1000)+'s\n';
-    msg+='\uD83D\uDD11 Visitor: '+vid.slice(0,12)+'\n';
-    msg+='\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\u26A1 Real buyer intent \u2014 follow up';
-  }
-
-  // Preserve analytics without competing with critical rendering.
-  function startTelemetry(){
-    if(isNewSession){track('session_start');/* Optional third-party geo enrichment retired: upstream quota errors; core session/CTA tracking unchanged. */}
-    track('page_view',location.pathname);
-  }
-  if('requestIdleCallback'in window)requestIdleCallback(startTelemetry,{timeout:5000});
-  else setTimeout(startTelemetry,3500);
-
-  // Product view tracking (patches ppDetail)
-  function patchDetail(){
-    if(!window.ppDetail||window.ppDetail._trackPatched)return;
-    var real=window.ppDetail;
-    window.ppDetail=function(slug){real(slug);track('product_view',slug);};
-    window.ppDetail._trackPatched=true;
-  }
-  patchDetail();
-  var pdI=setInterval(function(){if(window.ppDetail&&!window.ppDetail._trackPatched)patchDetail();},500);
-  setTimeout(function(){clearInterval(pdI);},30000);
-
-  // Cart add tracking (Telegram alert)
-  function patchCart(){
-    if(!window.ppCart||!window.ppCart.add||window.ppCart.add._trackPatched)return;
-    var origAdd=window.ppCart.add.bind(window.ppCart);
-    window.ppCart.add=function(slug){origAdd(slug);var p=window.ppCart.find?window.ppCart.find(slug):null;var name=p?p[0]:slug;var price=p?p[3]:'?';track('cart_add',slug);sendTelegramAlert('Added to cart',name+' ($'+price+')');};
-    window.ppCart.add._trackPatched=true;
-  }
-  patchCart();
-  var caI=setInterval(function(){if(window.ppCart&&window.ppCart.add&&!window.ppCart.add._trackPatched)patchCart();},500);
-  setTimeout(function(){clearInterval(caI);},30000);
-
-  // Checkout tracking (Telegram alert)
-  var coI=setInterval(function(){
-    if(window.ppTogglePay&&!window.ppTogglePay._trackPatched){
-      var orig=window.ppTogglePay;
-      window.ppTogglePay=function(on,amt){orig(on,amt);if(on){track('checkout_start',{amount:amt});sendTelegramAlert('Started checkout','Cart total: $'+amt.toFixed(2));}};
-      window.ppTogglePay._trackPatched=true;
-    }
-  },1000);
-  setTimeout(function(){clearInterval(coI);},60000);
-
-  // Time on site tracking (every 60s)
-  setInterval(function(){track('time_update',Date.now()-sessionStart);localStorage.setItem(SESSION_KEY,String(Date.now()));},60000);
-  // Final time on unload
-  window.addEventListener('beforeunload',function(){try{navigator.sendBeacon(ANALYTICS_URL+'/track',JSON.stringify(Object.assign({vid:vid,event:'time_update',ts:Date.now(),page:location.pathname,detail:Date.now()-sessionStart,device:device,browser:browser,os:os,location:geoData},testRun?{test:true,testRun:testRun}:{})));}catch(e){}});
-})();
-
-/* ============================================================
-   SEO STRUCTURED DATA (JSON-LD) — Organization, WebSite,
-   Product, LocalBusiness, FAQ schemas for Google rich results
-   Called via injectSEOSchema() at end of homepage init
-   ============================================================ */
-function injectSEOSchema(){
-  var p=window.location.pathname;
-  if(p!=='/'&&p!=='/home'&&p!=='')return;
-
-  function addLD(obj){
-    var s=document.createElement('script');
-    s.type='application/ld+json';
-    s.textContent=JSON.stringify(obj);
-    document.head.appendChild(s);
-  }
-
-  var SITE='https://www.precisionusalabs.com';
-  var LOGO=SITE+'/assets/pp-og-image.png';
-
-  /* 1. Organization */
-  addLD({
-    "@context":"https://schema.org",
-    "@type":"Organization",
-    "name":"Precision Labs",
-    "alternateName":"Precision USA Labs",
-    "url":SITE,
-    "logo":LOGO,
-    "image":LOGO,
-    "description":"Precision Labs is a Marine veteran-owned supplier of research materials. Lot-specific documentation is available for listed products where published or on request.",
-    "telephone":"+17253396023",
-    "email":"info@precisionusalabs.com",
-    "founder":{
-      "@type":"Person",
-      "name":"USMC Veteran",
-      "jobTitle":"Founder & CEO"
-    },
-    "foundingDate":"2025",
-    "sameAs":[
-      "https://www.instagram.com/precisionusalabs",
-      "https://www.tiktok.com/@precisionusalabs",
-      "https://www.linkedin.com/company/precisionusalabs/"
-    ],
-    "contactPoint":{
-      "@type":"ContactPoint",
-      "telephone":"+17253396023",
-      "contactType":"customer service",
-      "availableLanguage":"English",
-      "areaServed":"US"
-    }
-  });
-
-  /* 2. WebSite with SearchAction */
-  addLD({
-    "@context":"https://schema.org",
-    "@type":"WebSite",
-    "name":"Precision Labs",
-    "alternateName":"Precision USA Labs",
-    "url":SITE,
-    "description":"Research materials with product and lot documentation available where published or on request. Research use only.",
-    "potentialAction":{
-      "@type":"SearchAction",
-      "target":{
-        "@type":"EntryPoint",
-        "urlTemplate":SITE+"/?search={search_term_string}"
-      },
-      "query-input":"required name=search_term_string"
-    }
-  });
-
-  /* 3. LocalBusiness */
-  addLD({
-    "@context":"https://schema.org",
-    "@type":"Store",
-    "name":"Precision Labs",
-    "image":LOGO,
-    "url":SITE,
-    "telephone":"+17253396023",
-    "description":"Research compounds and laboratory materials with lot documentation. For research use only.",
-    "address":{
-      "@type":"PostalAddress",
-      "streetAddress":"3200 S Las Vegas Blvd",
-      "addressLocality":"Las Vegas",
-      "addressRegion":"NV",
-      "postalCode":"89109",
-      "addressCountry":"US"
-    },
-    "geo":{
-      "@type":"GeoCoordinates",
-      "latitude":36.0395,
-      "longitude":-114.9817
-    },
-    "areaServed":{
-      "@type":"Country",
-      "name":"United States"
-    },
-    "priceRange":"$$",
-    "openingHoursSpecification":{
-      "@type":"OpeningHoursSpecification",
-      "dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],
-      "opens":"09:00",
-      "closes":"17:00"
-    },
-    "sameAs":[]
-  });
-
-  /* 4. Product schema — dynamically from the P array */
-  var B='https://static.wixstatic.com/media/';
-  var products=window.ppProducts||[];
-  if(products.length>0){
-    var productItems=[];
-    for(var i=0;i<products.length;i++){
-      var pr=products[i];
-      var imgUrl=pr[1][0]==='h'?pr[1]:B+pr[1]+'/v1/fit/w_600,h_600,q_85,enc_auto/'+pr[1];
-      var safeSku=(pr[2]&&typeof pr[2]==='string'&&pr[2].length>0&&pr[2].length<=60)?pr[2]:('PFP-'+(i+1));
-      productItems.push({
-        "@type":"Product",
-        "name":pr[0],
-        "image":imgUrl,
-        "url":SITE+'/product-page/'+({'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'}[pr[2]]||pr[2]),
-        "sku":safeSku,
-        "mpn":safeSku,
-
-        "description":pr[0]+' — research material. Review the applicable lot documentation before ordering. Research use only.',
-        "brand":{
-          "@type":"Brand",
-          "name":"Precision Labs"
-        },
-        "offers":{
-          "@type":"Offer",
-          "url":SITE+'/product-page/'+({'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'}[pr[2]]||pr[2]),
-          "priceCurrency":"USD",
-          "price":pr[3],
-          "availability":"https://schema.org/InStock",
-          "seller":{
-            "@type":"Organization",
-            "name":"Precision Labs"
-          },
-          "hasMerchantReturnPolicy":{
-            "@type":"MerchantReturnPolicy",
-            "applicableCountry":"US",
-            "returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow",
-            "merchantReturnDays":14
-          },
-          "shippingDetails":{
-            "@type":"OfferShippingDetails",
-            "shippingRate":{
-              "@type":"MonetaryAmount",
-              "value":"0",
-              "currency":"USD"
-            },
-            "shippingDestination":{
-              "@type":"DefinedRegion",
-              "addressCountry":"US"
-            },
-            "deliveryTime":{
-              "@type":"ShippingDeliveryTime",
-              "handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":1,"unitCode":"DAY"},
-              "transitTime":{"@type":"QuantitativeValue","minValue":2,"maxValue":5,"unitCode":"DAY"}
-            }
-          }
-        }
-      });
-    }
-    /* Add products as an ItemList for better carousel display in search */
-    var itemListElements=[];
-    for(var j=0;j<productItems.length;j++){
-      itemListElements.push({
-        "@type":"ListItem",
-        "position":j+1,
-        "item":productItems[j]
-      });
-    }
-    addLD({
-      "@context":"https://schema.org",
-      "@type":"ItemList",
-      "name":"Research Compounds — Precision Labs",
-      "description":"Research materials including BPC-157, TB-500, Semaglutide, and additional catalog products. Review applicable lot documentation. Research use only.",
-      "numberOfItems":productItems.length,
-      "itemListElement":itemListElements
-    });
-  }
-
-  /* 5. FAQ schema — from the FAQ section */
-  var faqItems=[
-    {q:"What are research compounds?",a:"Compounds are short chains of amino acids that serve as building blocks for proteins. Research compounds are synthesized for scientific study and laboratory use. All products sold by Precision Labs are intended strictly for research purposes and are not for human consumption."},
-    {q:"How do I review product documentation?",a:"Review the lot-specific Certificate of Analysis or other documentation published for the product. Methods, results, and coverage vary by product and lot; contact us to request the current document before ordering."},
-    {q:"How should I store my research compounds?",a:"Unreconstituted (lyophilized) compounds should be stored in a freezer (-20\u00B0C) for long-term storage or refrigerated (2-8\u00B0C) for short-term. Once reconstituted with bacteriostatic water, compounds should be refrigerated and used within 4-6 weeks."},
-    {q:"What is your shipping policy?",a:"Orders placed before 2 PM PST ship same day. Free shipping on orders over $300. All packages are shipped in plain, discreet packaging with no product names on the label. Temperature-sensitive products are cold-packed."},
-    {q:"Do you offer refunds or returns?",a:"Due to the nature of research chemicals, we cannot accept returns on opened products. Unopened, sealed products may be returned within 14 days for a full refund. If you receive a damaged or incorrect product, contact us immediately and we will replace it at no charge."},
-    {q:"What payment methods do you accept?",a:"We accept major credit cards, cryptocurrency (Bitcoin, Ethereum), Zelle, and CashApp. Payment processing is secure and encrypted."},
-    {q:"Where can I review sourcing and testing information?",a:"Sourcing and testing documentation varies by product and lot. Review the applicable lot document or contact us before ordering. Products are sold for research use only and are not represented as FDA-approved products."},
-    {q:"How do I reconstitute research compounds?",a:"Add bacteriostatic water (BAC water) slowly down the side of the vial \u2014 never spray directly onto the lyophilized powder. Gently swirl until dissolved. The amount of BAC water depends on your desired concentration. We provide reconstitution guides with every order."},
-    {q:"Is Precision Labs really veteran-owned?",a:"Yes. Precision Labs was founded by a United States Marine Corps veteran. The same discipline, integrity, and standards drilled into every Marine are applied to every aspect of this business \u2014 from sourcing and testing to shipping and customer service."},
-    {q:"Do you offer bulk or wholesale pricing?",a:"Yes. For large research orders or institutional purchases, contact us directly for custom pricing. We offer volume discounts starting at 10+ units."}
-  ];
-  var faqEntities=[];
-  for(var f=0;f<faqItems.length;f++){
-    faqEntities.push({
-      "@type":"Question",
-      "name":faqItems[f].q,
-      "acceptedAnswer":{
-        "@type":"Answer",
-        "text":faqItems[f].a
-      }
-    });
-  }
-  addLD({
-    "@context":"https://schema.org",
-    "@type":"FAQPage",
-    "mainEntity":faqEntities
-  });
-
-  /* 6. BreadcrumbList for homepage */
-  addLD({
-    "@context":"https://schema.org",
-    "@type":"BreadcrumbList",
-    "itemListElement":[
-      {"@type":"ListItem","position":1,"name":"Home","item":SITE}
-    ]
-  });
+var loadedPath=(location.pathname.replace(/\/+$/,'')||'/');
+var reloading=false;
+function recoverRoute(){
+var currentPath=(location.pathname.replace(/\/+$/,'')||'/');
+if(reloading||currentPath===loadedPath)return;
+reloading=true;
+location.reload();
 }
-
-/* ============================================================
-   ORIGINAL HOMEPAGE CODE BELOW
-   ============================================================ */
+addEventListener('popstate',recoverRoute);
+setInterval(recoverRoute,250);
+}catch(e){}})();
+;(function(){try{
+var origin=document.createElement('link');
+origin.rel='preconnect';
+origin.href='https://cdn.jsdelivr.net';
+origin.crossOrigin='anonymous';
+document.head.appendChild(origin);
+if(location.pathname!=='/'&&location.pathname!=='')return;
+var hero=document.createElement('link');
+hero.rel='preload';
+hero.as='image';
+hero.setAttribute('fetchpriority','high');
+hero.href='https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp';
+hero.setAttribute('imagesrcset','https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-480.webp 480w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp 720w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-1080.webp 1080w');
+hero.setAttribute('imagesizes','100vw');
+document.head.appendChild(hero);
+}catch(e){}})();
+(function(){
+if(!document.querySelector('meta[name="google-site-verification"]')){
+var m=document.createElement('meta');m.name='google-site-verification';m.content='cZwmBHpF2_GZzsyDc-ZV6GazfNE6rvkW8oB1o8aKeos';document.head.appendChild(m);
+}
+})();
+;(function(){try{
+var REVIEW_EMAIL='info@precisionusalabs.com';
+var REVIEW_ENDPOINT='https://bennies-mac-mini-1.tail121a00.ts.net/collect/track';
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';}
+function rating(){var r=document.querySelector('input[name="pp-review-stars"]:checked');return r?r.value:'';}
+function fingerprint(detail){
+var s=[detail.name,detail.contact,detail.review].join('|').toLowerCase().replace(/\s+/g,' ').trim();
+var h=2166136261;
+for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+return'review_'+(h>>>0).toString(36);
+}
+function sendTrack(detail,eventId){try{
+var now=Date.now();
+var payload={vid:localStorage.getItem('pp_vid')||'',event:'review_submission',eventId:eventId,ts:now,page:location.pathname,detail:detail,referrer:document.referrer||''};
+fetch(REVIEW_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true}).catch(function(){});
+}catch(e){}}
+function openReviewForm(){
+if(document.getElementById('pp-review-overlay'))return;
+var ov=document.createElement('div');
+ov.id='pp-review-overlay';
+ov.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(8,13,35,.78);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+ov.innerHTML='<div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 22px 80px rgba(0,0,0,.35);position:relative">'+
+'<button id="pp-review-close" aria-label="Close review form" style="position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:30px;line-height:1;color:#0e1b4d;cursor:pointer">&times;</button>'+
+'<h2 style="font-family:Archivo,sans-serif;color:#0e1b4d;font-size:24px;margin:0 0 6px;text-align:center">Leave a Review</h2>'+
+'<p style="font-size:13px;color:#667;text-align:center;margin:0 0 18px;line-height:1.5">Share your honest experience. Reviews are checked before they appear on the site.</p>'+
+'<label style="font-size:12px;font-weight:800;color:#0e1b4d">Name shown publicly</label>'+
+'<input id="pp-review-name" placeholder="Example: Maggie R." style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;box-sizing:border-box">'+
+'<label style="font-size:12px;font-weight:800;color:#0e1b4d">Email or phone for verification</label>'+
+'<input id="pp-review-contact" placeholder="Only used to verify the review" style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;box-sizing:border-box">'+
+'<label style="font-size:12px;font-weight:800;color:#0e1b4d">Product</label>'+
+'<select id="pp-review-product" style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;box-sizing:border-box;background:#fff">'+
+'<option>GHKCU Copper Serum</option><option>Research Starter Kit</option><option>Wolverine Stack</option><option>BPC-157</option><option>NAD+</option><option>MOTS-c</option><option>Other Precision Labs Product</option>'+
+'</select>'+
+'<div style="font-size:12px;font-weight:800;color:#0e1b4d;margin:0 0 6px">Rating</div>'+
+'<div id="pp-review-stars" style="display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap">'+
+[5,4,3,2,1].map(function(n){return'<label style="border:1px solid #d9deea;border-radius:999px;padding:8px 10px;cursor:pointer;font-size:14px;color:#0e1b4d;background:#f8f9fc"><input type="radio" name="pp-review-stars" value="'+n+'" '+(n===5?'checked':'')+'> '+Array(n+1).join('★')+'</label>';}).join('')+
+'</div>'+
+'<label style="font-size:12px;font-weight:800;color:#0e1b4d">Review</label>'+
+'<textarea id="pp-review-text" rows="5" placeholder="Tell us what you liked, what product you used, and anything we can improve." style="width:100%;padding:12px;border:1px solid #d9deea;border-radius:10px;margin:5px 0 12px;font-size:15px;line-height:1.45;box-sizing:border-box"></textarea>'+
+'<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#555;line-height:1.4;margin:0 0 14px"><input id="pp-review-consent" type="checkbox" style="margin-top:2px"><span>I confirm this is my honest experience and Precision Labs may publish my first name/last initial, product, rating, and review after approval.</span></label>'+
+'<button id="pp-review-submit" style="width:100%;padding:14px;border:0;border-radius:40px;background:#0e1b4d;color:#fff;font-size:16px;font-weight:800;cursor:pointer">Submit Review</button>'+
+'<div id="pp-review-status" style="min-height:18px;text-align:center;font-size:12px;color:#667;margin:10px 0 0"></div>'+
+'</div>';
+document.body.appendChild(ov);
+ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+document.getElementById('pp-review-close').onclick=function(){ov.remove();};
+document.getElementById('pp-review-submit').onclick=function(){
+var status=document.getElementById('pp-review-status');
+var submit=document.getElementById('pp-review-submit');
+var data={name:val('pp-review-name'),contact:val('pp-review-contact'),product:val('pp-review-product'),rating:rating(),review:val('pp-review-text'),consent:!!document.getElementById('pp-review-consent').checked,createdAt:new Date().toISOString()};
+if(data.name.length<2){status.style.color='#c62828';status.textContent='Please enter the display name.';return;}
+if(data.contact.length<5){status.style.color='#c62828';status.textContent='Please add an email or phone so we can verify it.';return;}
+if(!data.rating){status.style.color='#c62828';status.textContent='Please select a rating.';return;}
+if(data.review.length<20){status.style.color='#c62828';status.textContent='Please write at least a sentence or two.';return;}
+if(!data.consent){status.style.color='#c62828';status.textContent='Please approve publishing after review.';return;}
+var eventId=fingerprint(data);
+try{
+if(localStorage.getItem('pp_review_sent_'+eventId)){
+status.style.color='#2e7d32';status.textContent='We already received this review. Thank you.';return;
+}
+var arr=JSON.parse(localStorage.getItem('pp_pending_reviews')||'[]');arr.push(data);localStorage.setItem('pp_pending_reviews',JSON.stringify(arr.slice(-20)));
+localStorage.setItem('pp_review_sent_'+eventId,data.createdAt);
+}catch(e){}
+submit.disabled=true;submit.textContent='Submitted';submit.style.opacity='.7';
+sendTrack(data,eventId);
+var body='Precision Labs Review Submission%0A%0AName: '+encodeURIComponent(data.name)+'%0AContact: '+encodeURIComponent(data.contact)+'%0AProduct: '+encodeURIComponent(data.product)+'%0ARating: '+encodeURIComponent(data.rating)+' stars%0A%0AReview:%0A'+encodeURIComponent(data.review)+'%0A%0AConsent to publish after approval: yes';
+try{navigator.clipboard&&navigator.clipboard.writeText('Precision Labs Review\\nName: '+data.name+'\\nContact: '+data.contact+'\\nProduct: '+data.product+'\\nRating: '+data.rating+' stars\\nReview: '+data.review).catch(function(){});}catch(e){}
+status.style.color='#2e7d32';
+status.textContent='Review captured. Your email app will open so you can send it to Precision Labs.';
+setTimeout(function(){location.href='mailto:'+REVIEW_EMAIL+'?subject=Precision%20Labs%20Review%20Submission&body='+body;},450);
+};
+}
+window.ppOpenReviewForm=openReviewForm;
+function addReviewCta(){
+var sec=document.getElementById('pp-reviews');
+if(!sec||document.getElementById('pp-review-cta'))return false;
+var c=document.createElement('div');
+c.id='pp-review-cta';
+c.style.cssText='margin:18px auto 0;max-width:720px;background:#fff;border:1px solid #dfe4f0;border-radius:16px;padding:18px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)';
+c.innerHTML='<h3 style="font-family:Archivo,sans-serif;color:#0e1b4d;font-size:18px;margin:0 0 6px">Used our Copper Serum?</h3><p style="font-size:13px;color:#555;line-height:1.5;margin:0 0 14px">Customers can now submit their own verified review for approval.</p><button type="button" id="pp-review-open" style="padding:12px 24px;border:0;border-radius:40px;background:#4770db;color:#fff;font-size:14px;font-weight:800;cursor:pointer">Leave a Review</button>';
+sec.appendChild(c);
+document.getElementById('pp-review-open').onclick=openReviewForm;
+return true;
+}
+function boot(){
+addReviewCta();
+if(/[?&]review=1/i.test(location.search)||/leave-review|pp-review/i.test(location.hash))setTimeout(openReviewForm,900);
+var n=0,iv=setInterval(function(){n++;if(addReviewCta()||n>20)clearInterval(iv);},700);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+}catch(e){}})();
+(function(){
+var _isHome=(function(){var p=location.pathname.replace(/\/+$/,'');return p===''||p==='/'||p==='/home';})();
+var SEO_TITLE='Precision Labs | Research Compounds & Lab Documentation';
+var metas=[
+['description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
+['keywords','research compounds, laboratory materials, BPC-157, TB-500, Semaglutide, Retatrutide, veteran owned research supplier, Precision Labs, NAD+, GHK-Cu, Ipamorelin, Tirzepatide, research chemicals, lab documentation'],
+['robots','index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'],
+['og:title','Precision Labs | Research Compounds & Lab Documentation'],
+['og:description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
+['og:url','https://www.precisionusalabs.com'],
+['og:type','website'],
+['og:site_name','Precision Labs'],
+['og:image','https://static.wixstatic.com/media/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png/v1/fill/w_1200,h_630,al_c,q_85,enc_auto/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png'],
+['og:image:width','1200'],
+['og:image:height','630'],
+['og:locale','en_US'],
+['twitter:card','summary_large_image'],
+['twitter:title','Precision Labs | Research Compounds & Lab Documentation'],
+['twitter:description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
+['twitter:image','https://static.wixstatic.com/media/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png/v1/fill/w_1200,h_630,al_c,q_85,enc_auto/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png']
+];
+function applySeoMeta(){
+if(_isHome){
+var t=document.querySelector('title');
+if(t)t.textContent=SEO_TITLE;
+else{var nt=document.createElement('title');nt.textContent=SEO_TITLE;document.head.appendChild(nt);}
+}
+metas.forEach(function(m){
+var attr=m[0].startsWith('og:')?'property':'name';
+var sel='meta['+attr+'="'+m[0]+'"]';
+var found=document.querySelectorAll(sel);
+var el=found[0];
+if(!el){el=document.createElement('meta');el.setAttribute(attr,m[0]);document.head.appendChild(el);}
+el.setAttribute('content',m[1]);
+for(var i=1;i<found.length;i++)found[i].remove();
+});
+}
+})();
+(function(){
+var crawlerUA=/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|whatsapp|google-inspectiontool|lighthouse/i;
+if(crawlerUA.test(navigator.userAgent||''))return;
+var AV_KEY='pp_age_verified';
+var stored=localStorage.getItem(AV_KEY);
+if(stored){
+var ts=parseInt(stored,10);
+if(!isNaN(ts)&&(Date.now()-ts)<30*24*60*60*1000)return;
+}
+var avStyle=document.createElement('style');
+avStyle.id='pp-av-style';
+avStyle.textContent='body{overflow:hidden!important}#pp-age-gate{position:fixed;inset:0;z-index:999999;background:rgba(14,27,77,0.95);display:flex;align-items:center;justify-content:center;font-family:Archivo,Questrial,sans-serif}#pp-age-gate *{box-sizing:border-box}#pp-av-box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:16px;max-width:420px;width:90%;padding:36px 28px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.4)}#pp-av-box h2{font-family:Archivo,sans-serif;font-size:22px;font-weight:700;color:#0e1b4d;margin:0 0 6px}#pp-av-box .pp-av-brand{font-family:Archivo,sans-serif;font-size:20px;font-weight:700;color:#0e1b4d;letter-spacing:1px;margin:0 0 20px;display:block}#pp-av-box .pp-av-line{width:60px;height:3px;background:#4770db;margin:0 auto 18px;border-radius:2px}#pp-av-box p{font-size:14px;color:#555;line-height:1.6;margin:0 0 24px}#pp-av-enter{display:block;width:100%;padding:14px;background:#4770db;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;margin:0 0 10px;transition:background .2s}#pp-av-enter:hover{background:#3558b8}#pp-av-exit{display:block;width:100%;padding:14px;background:#ddd;color:#555;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}#pp-av-exit:hover{background:#ccc}';
+(document.head||document.documentElement).appendChild(avStyle);
+function showGate(){
+if(document.getElementById('pp-age-gate'))return;
+var gate=document.createElement('div');
+gate.id='pp-age-gate';
+gate.innerHTML='<div id="pp-av-box"><span class="pp-av-brand">Precision Labs</span><div class="pp-av-line"></div><h2>Research Products</h2><p><strong>Verify to Enter</strong> \u2014 You must be 21 or older. Products are for laboratory research only.</p><input id="pp-lg-first" aria-label="First name" type="text" placeholder="First name" autocomplete="given-name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 10px;box-sizing:border-box"><input id="pp-lg-last" aria-label="Last name" type="text" placeholder="Last name" autocomplete="family-name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 10px;box-sizing:border-box"><input id="pp-lg-email" aria-label="Email" type="email" placeholder="Email" autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 12px;box-sizing:border-box"><label id="pp-lg-age-label" style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:13px;color:#333;margin:0 0 8px;line-height:1.4"><input id="pp-lg-age" type="checkbox" style="margin-top:2px;flex-shrink:0"><span>I confirm I am 21 or older.</span></label><label id="pp-lg-clabel" style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:12px;color:#555;margin:0 0 4px;line-height:1.4"><input id="pp-lg-consent" type="checkbox" style="margin-top:2px;flex-shrink:0"><span>Send me optional updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label><button id="pp-av-enter">Enter Site</button><button id="pp-av-exit">I am under 21 \u2014 Exit</button></div>';
+(document.body||document.documentElement).appendChild(gate);
+document.getElementById('pp-av-enter').onclick=function(){
+var fn=(document.getElementById('pp-lg-first').value||'').trim();
+var ln=(document.getElementById('pp-lg-last').value||'').trim();
+var em=(document.getElementById('pp-lg-email').value||'').trim();
+var consent=document.getElementById('pp-lg-consent').checked;
+var age=document.getElementById('pp-lg-age').checked;
+if(!fn||!ln){document.getElementById('pp-lg-first').style.border='2px solid #c62828';document.getElementById('pp-lg-last').style.border='2px solid #c62828';return;}
+if(em.indexOf('@')<1){document.getElementById('pp-lg-email').style.border='2px solid #c62828';return;}
+if(!age){document.getElementById('pp-lg-age-label').style.color='#c62828';return;}
+var lead={name:fn+' '+ln,first:fn,last:ln,email:em,consent:consent,age21:true,source:'entry-gate',ts:Date.now(),page:location.pathname};
+try{localStorage.setItem('pp_lead',JSON.stringify(lead));}catch(e){}
+try{var x=new XMLHttpRequest();x.open('POST','https://bennies-mac-mini-1.tail121a00.ts.net/collect/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({vid:(localStorage.getItem('pp_vid')||''),event:'lead_capture',detail:lead,ts:Date.now(),page:location.pathname}));}catch(e){}
+localStorage.setItem(AV_KEY,String(Date.now()));
+gate.remove();
+var avs=document.getElementById('pp-av-style');if(avs)avs.remove();
+document.body.style.overflow='';
+};
+document.getElementById('pp-av-exit').onclick=function(){
+window.location.href='https://www.google.com';
+};
+}
+if(document.body)showGate();
+else document.addEventListener('DOMContentLoaded',showGate);
+})();
+(function(){
+var css=document.createElement('style');
+css.textContent='#comp-mmehnaac { display:none!important; } #comp-mmehnabu { display:none!important; }';
+(document.head||document.documentElement).appendChild(css);
+function hideWixSection(){
+var s=document.getElementById('comp-mmehnaac');
+if(s)s.style.display='none';
+var s2=document.getElementById('comp-mmehnabu');
+if(s2)s2.style.display='none';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hideWixSection);
+else hideWixSection();
+setTimeout(hideWixSection,1000);
+setTimeout(hideWixSection,3000);
+})();
+(function(){try{
+var IDS=[
+'comp-mmh870bo','comp-mmh870dn','comp-mmh870d11','comp-mmh870d32',
+'comp-mmh870db2','comp-mmh870dc2','comp-mmh870dd','comp-mmh870dh',
+'comp-mmh870dg1','comp-mmh870c8','comp-mmh870cc2','comp-mmh870cm1',
+'comp-mmh870cn4','comp-mmh870co1','comp-mmh870co6','comp-mmh870cp6',
+'comp-mmh870cp11','comp-mmh870cq6','comp-mmh870dl','comp-mmh7r3dd',
+'comp-mmh7r3el1','comp-mmh7r3ep2','comp-mmh7r3f22','comp-mmh7r3eg',
+'comp-mmh7r3f8'
+];
+function cssId(id){return'#'+id;}
+var st=document.createElement('style');
+st.id='pp-contact-hard-hide';
+st.textContent=IDS.map(cssId).join(',')+'{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;height:0!important;min-height:0!important;overflow:hidden!important} iframe[src*="google.com/maps"], iframe[src*="maps.google"], [data-testid*="google"], [aria-label*="Google Map"]{display:none!important;visibility:hidden!important}';
+(document.head||document.documentElement).appendChild(st);
+function hide(el){
+if(!el)return;
+el.style.setProperty('display','none','important');
+el.style.setProperty('visibility','hidden','important');
+el.style.setProperty('opacity','0','important');
+el.style.setProperty('height','0','important');
+el.style.setProperty('min-height','0','important');
+el.style.setProperty('overflow','hidden','important');
+el.setAttribute('aria-hidden','true');
+}
+function legacyText(el){
+var t=(el&&el.textContent||'').replace(/\s+/g,' ').trim();
+return/Contact form|San Francisco|Civic Center|Mission Bay|Golden Gate|Hayes Valley/i.test(t);
+}
+function removeLegacyContact(){
+for(var i=0;i<IDS.length;i++)hide(document.getElementById(IDS[i]));
+var maps=document.querySelectorAll('iframe[src*="google.com/maps"],iframe[src*="maps.google"],[aria-label*="Google Map"],[data-testid*="google"]');
+for(var m=0;m<maps.length;m++){
+var p=maps[m];
+for(var d=0;d<5&&p&&p!==document.body;d++){if(/^comp-/.test(p.id||'')||legacyText(p)){hide(p);break;}p=p.parentElement;}
+hide(maps[m]);
+}
+var nodes=document.querySelectorAll('section,div');
+for(var n=0;n<nodes.length;n++){
+if(legacyText(nodes[n])&&nodes[n].querySelector('input,textarea,iframe,button'))hide(nodes[n]);
+}
+if(location.pathname.replace(/\/+$/,'')==='/contact'&&!document.getElementById('pp-contact')){
+var boot=window.initContact||null;
+if(typeof boot==='function')boot();
+}
+}
+function addHomeContact(){
+var p=location.pathname.replace(/\/+$/,'')||'/';
+if(p!=='/'&&p!=='/home')return;
+return;
+if(document.getElementById('pp-clean-contact'))return;
+if(!document.body)return;
+var anchor=document.getElementById('pp-footer')||document.querySelector('footer,[data-mesh-id$="SITE_FOOTERinlineContent"],#SITE_FOOTER');
+if(!anchor)return;
+var d=document.createElement('section');
+d.id='pp-clean-contact';
+d.style.cssText='position:relative;z-index:9000;background:#fff;padding:32px 18px;margin:0 auto;font-family:Questrial,Arial,sans-serif;text-align:center;border-top:1px solid #e5e7eb';
+d.innerHTML='<h2 style="font-family:Archivo,Arial,sans-serif;font-size:26px;color:#0e1b4d;margin:0 0 8px">Contact Precision Labs</h2><p style="font-size:14px;color:#555;margin:0 0 14px">Veteran-owned research support based in Las Vegas, Nevada.</p><p style="margin:0;line-height:1.8"><span style="color:#0e1b4d;font-weight:700">3200 S Las Vegas Blvd, Las Vegas, NV 89109</span><br><a href="mailto:info@precisionusalabs.com" style="color:#4770db;font-weight:700">info@precisionusalabs.com</a><br><a href="tel:+17253396023" style="color:#0e1b4d;font-weight:700">(725) 339-6023</a></p>';
+anchor.appendChild(d);
+}
+function run(){removeLegacyContact();addHomeContact();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+var tries=0,iv=setInterval(function(){tries++;run();if(tries>=30)clearInterval(iv);},500);
+try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+}catch(e){}})();
+(function(){
+var GA_ID='G-3CJLDN3EK8';
+if(window.__ppGa4Initialized)return;
+window.__ppGa4Initialized=true;
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+window.gtag=gtag;
+gtag('js',new Date());
+gtag('config',GA_ID);
+function loadGa(){
+if(document.querySelector('script[data-pp-ga4]'))return;
+var gs=document.createElement('script');
+gs.async=true;gs.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;gs.setAttribute('data-pp-ga4',GA_ID);
+document.head.appendChild(gs);
+}
+if(document.readyState==='complete')setTimeout(loadGa,1500);
+else window.addEventListener('load',function(){setTimeout(loadGa,1500);},{once:true});
+})();
+(function(){
+var FB_ID='XXXXXXXXXX';
+if(!FB_ID||FB_ID==='XXXXXXXXXX')return;
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init',FB_ID);
+fbq('track','PageView');
+})();
+(function(){
+var ANALYTICS_URL='https://bennies-mac-mini-1.tail121a00.ts.net/collect';
+var INTERNAL_KEY='pp_internal_traffic';
+try{
+var internalParam=new URLSearchParams(location.search).get('pp_internal');
+if(internalParam==='1')localStorage.setItem(INTERNAL_KEY,'1');
+if(internalParam==='0')localStorage.removeItem(INTERNAL_KEY);
+if(localStorage.getItem(INTERNAL_KEY)==='1')return;
+}catch(e){}
+var VID_KEY='pp_vid';
+var VDATA_KEY='pp_vdata';
+var HL_SENT='pp_hl_sent';
+var SESSION_KEY='pp_session_ts';
+function getVid(){var v=localStorage.getItem(VID_KEY);if(!v){v='v_'+Date.now().toString(36)+'_'+Math.random().toString(36).substr(2,8);localStorage.setItem(VID_KEY,v);}return v;}
+function getVData(){try{return JSON.parse(localStorage.getItem(VDATA_KEY))||{};}catch(e){return{};}}
+function saveVData(d){localStorage.setItem(VDATA_KEY,JSON.stringify(d));}
+function getDevice(){var u=navigator.userAgent;if(/iPad|Android(?!.*Mobile)/i.test(u))return'Tablet';if(/Mobile|iPhone|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(u))return'Mobile';return'Desktop';}
+function getBrowser(){var u=navigator.userAgent;if(u.indexOf('Firefox')>-1)return'Firefox';if(u.indexOf('SamsungBrowser')>-1)return'Samsung';if(u.indexOf('OPR')>-1||u.indexOf('Opera')>-1)return'Opera';if(u.indexOf('Edg')>-1)return'Edge';if(u.indexOf('Chrome')>-1)return'Chrome';if(u.indexOf('Safari')>-1)return'Safari';return'Other';}
+function getOS(){var u=navigator.userAgent;if(u.indexOf('Win')>-1)return'Windows';if(u.indexOf('Mac')>-1)return'macOS';if(u.indexOf('Linux')>-1)return'Linux';if(u.indexOf('Android')>-1)return'Android';if(/iPhone|iPad|iPod/.test(u))return'iOS';return'Other';}
+var testRun=new URLSearchParams(location.search).get('pp_tracking_test')||'';
+if(!/^mb147_[A-Za-z0-9_-]{1,80}$/.test(testRun))testRun='';
+if(testRun)SESSION_KEY='pp_test_session_'+testRun;
+var vid=testRun?('mb147_test_'+testRun):getVid(),device=getDevice(),browser=getBrowser(),os=getOS(),sessionStart=Date.now(),geoData=null;
+var lastSession=parseInt(localStorage.getItem(SESSION_KEY)||'0',10);
+var isNewSession=(Date.now()-lastSession)>30*60*1000;
+localStorage.setItem(SESSION_KEY,String(Date.now()));
+function track(event,detail){
+var now=Date.now();
+var payload={vid:vid,event:event,eventId:vid+'_'+event+'_'+now+'_'+Math.random().toString(36).slice(2,8),ts:now,page:location.pathname,detail:detail||null,referrer:document.referrer||'',device:device,browser:browser,os:os,location:geoData};
+if(testRun){payload.test=true;payload.testRun=testRun;}
+if(event==='page_view'){try{var _pq=new URLSearchParams(location.search),_pc=(_pq.get('promo')||'').toUpperCase(),_ps=_pq.get('src')||'';if(/^[A-Z0-9_-]{1,40}$/.test(_pc)&&/^[A-Za-z0-9_. -]{0,60}$/.test(_ps)){var _pp=Object.assign({},payload,{event:'promo_visit',eventId:payload.eventId+'_promo',code:_pc,source:_ps});var _px=new XMLHttpRequest();_px.open('POST',ANALYTICS_URL+'/track',true);_px.setRequestHeader('Content-Type','application/json');_px.send(JSON.stringify(_pp));}}catch(e){}}
+try{var x=new XMLHttpRequest();x.open('POST',ANALYTICS_URL+'/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify(payload));}catch(e){}
+var vd=getVData();if(!vd.events)vd.events=[];vd.events.push({type:event,ts:payload.ts,detail:detail,page:payload.page});
+if(vd.events.length>500)vd.events=vd.events.slice(-500);vd.lastSeen=payload.ts;saveVData(vd);
+}
+function fetchGeo(){try{var x=new XMLHttpRequest();x.open('GET','https://ipapi.co/json/',true);x.timeout=5000;x.onload=function(){try{var d=JSON.parse(x.responseText);if(d&&d.ip){geoData={ip:d.ip,country:d.country_name,regionName:d.region,city:d.city,zip:d.postal,lat:d.latitude,lon:d.longitude,timezone:d.timezone,isp:d.org};track('geo_update',geoData);}}catch(e){}};x.send();}catch(e){}}
+function alreadySent(reason){var sent=[];try{sent=JSON.parse(localStorage.getItem(HL_SENT))||[];}catch(e){}var today=new Date().toISOString().slice(0,10);var key=today+'_'+reason;if(sent.indexOf(key)>-1)return true;sent.push(key);localStorage.setItem(HL_SENT,JSON.stringify(sent));return false;}
+function sendTelegramAlert(reason,details){
+return;
+if(alreadySent(reason))return;
+var now=new Date();var ts=now.toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+var vd=getVData(),pv=[];(vd.events||[]).forEach(function(e){if(e.type==='product_view'&&pv.indexOf(e.detail)===-1)pv.push(e.detail);});
+var locStr=geoData?geoData.city+', '+geoData.regionName+', '+geoData.country:'Unknown';
+var msg='\uD83D\uDED2 HIGH-VALUE LEAD\n\u23F0 '+ts+'\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n';
+msg+='\uD83C\uDFAF Trigger: '+reason+'\n';
+if(details)msg+='\uD83D\uDCCB Details: '+details+'\n';
+msg+='\uD83D\uDC41 Products Viewed ('+pv.length+'): '+(pv.join(', ')||'None')+'\n';
+msg+='\uD83D\uDCCD Location: '+locStr+'\n';
+msg+='\uD83D\uDD17 Referrer: '+(document.referrer||'Direct')+'\n';
+msg+='\uD83D\uDCF1 Device: '+device+' / '+browser+' / '+os+'\n';
+msg+='\uD83D\uDD51 Time on site: '+Math.round((Date.now()-sessionStart)/1000)+'s\n';
+msg+='\uD83D\uDD11 Visitor: '+vid.slice(0,12)+'\n';
+msg+='\n\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\u26A1 Real buyer intent \u2014 follow up';
+}
+function startTelemetry(){
+if(isNewSession){track('session_start');}
+track('page_view',location.pathname);
+}
+if('requestIdleCallback'in window)requestIdleCallback(startTelemetry,{timeout:5000});
+else setTimeout(startTelemetry,3500);
+function patchDetail(){
+if(!window.ppDetail||window.ppDetail._trackPatched)return;
+var real=window.ppDetail;
+window.ppDetail=function(slug){real(slug);track('product_view',slug);};
+window.ppDetail._trackPatched=true;
+}
+patchDetail();
+var pdI=setInterval(function(){if(window.ppDetail&&!window.ppDetail._trackPatched)patchDetail();},500);
+setTimeout(function(){clearInterval(pdI);},30000);
+function patchCart(){
+if(!window.ppCart||!window.ppCart.add||window.ppCart.add._trackPatched)return;
+var origAdd=window.ppCart.add.bind(window.ppCart);
+window.ppCart.add=function(slug){origAdd(slug);var p=window.ppCart.find?window.ppCart.find(slug):null;var name=p?p[0]:slug;var price=p?p[3]:'?';track('cart_add',slug);sendTelegramAlert('Added to cart',name+' ($'+price+')');};
+window.ppCart.add._trackPatched=true;
+}
+patchCart();
+var caI=setInterval(function(){if(window.ppCart&&window.ppCart.add&&!window.ppCart.add._trackPatched)patchCart();},500);
+setTimeout(function(){clearInterval(caI);},30000);
+var coI=setInterval(function(){
+if(window.ppTogglePay&&!window.ppTogglePay._trackPatched){
+var orig=window.ppTogglePay;
+window.ppTogglePay=function(on,amt){orig(on,amt);if(on){track('checkout_start',{amount:amt});sendTelegramAlert('Started checkout','Cart total: $'+amt.toFixed(2));}};
+window.ppTogglePay._trackPatched=true;
+}
+},1000);
+setTimeout(function(){clearInterval(coI);},60000);
+setInterval(function(){track('time_update',Date.now()-sessionStart);localStorage.setItem(SESSION_KEY,String(Date.now()));},60000);
+window.addEventListener('beforeunload',function(){try{navigator.sendBeacon(ANALYTICS_URL+'/track',JSON.stringify(Object.assign({vid:vid,event:'time_update',ts:Date.now(),page:location.pathname,detail:Date.now()-sessionStart,device:device,browser:browser,os:os,location:geoData},testRun?{test:true,testRun:testRun}:{})));}catch(e){}});
+})();
+function injectSEOSchema(){
+var p=window.location.pathname;
+if(p!=='/'&&p!=='/home'&&p!=='')return;
+function addLD(obj){
+var s=document.createElement('script');
+s.type='application/ld+json';
+s.textContent=JSON.stringify(obj);
+document.head.appendChild(s);
+}
+var SITE='https://www.precisionusalabs.com';
+var LOGO=SITE+'/assets/pp-og-image.png';
+addLD({
+"@context":"https://schema.org",
+"@type":"Organization",
+"name":"Precision Labs",
+"alternateName":"Precision USA Labs",
+"url":SITE,
+"logo":LOGO,
+"image":LOGO,
+"description":"Precision Labs is a Marine veteran-owned supplier of research materials. Lot-specific documentation is available for listed products where published or on request.",
+"telephone":"+17253396023",
+"email":"info@precisionusalabs.com",
+"founder":{
+"@type":"Person",
+"name":"USMC Veteran",
+"jobTitle":"Founder & CEO"
+},
+"foundingDate":"2025",
+"sameAs":[
+"https://www.instagram.com/precisionusalabs",
+"https://www.tiktok.com/@precisionusalabs",
+"https://www.linkedin.com/company/precisionusalabs/"
+],
+"contactPoint":{
+"@type":"ContactPoint",
+"telephone":"+17253396023",
+"contactType":"customer service",
+"availableLanguage":"English",
+"areaServed":"US"
+}
+});
+addLD({
+"@context":"https://schema.org",
+"@type":"WebSite",
+"name":"Precision Labs",
+"alternateName":"Precision USA Labs",
+"url":SITE,
+"description":"Research materials with product and lot documentation available where published or on request. Research use only.",
+"potentialAction":{
+"@type":"SearchAction",
+"target":{
+"@type":"EntryPoint",
+"urlTemplate":SITE+"/?search={search_term_string}"
+},
+"query-input":"required name=search_term_string"
+}
+});
+addLD({
+"@context":"https://schema.org",
+"@type":"Store",
+"name":"Precision Labs",
+"image":LOGO,
+"url":SITE,
+"telephone":"+17253396023",
+"description":"Research compounds and laboratory materials with lot documentation. For research use only.",
+"address":{
+"@type":"PostalAddress",
+"streetAddress":"3200 S Las Vegas Blvd",
+"addressLocality":"Las Vegas",
+"addressRegion":"NV",
+"postalCode":"89109",
+"addressCountry":"US"
+},
+"geo":{
+"@type":"GeoCoordinates",
+"latitude":36.0395,
+"longitude":-114.9817
+},
+"areaServed":{
+"@type":"Country",
+"name":"United States"
+},
+"priceRange":"$$",
+"openingHoursSpecification":{
+"@type":"OpeningHoursSpecification",
+"dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],
+"opens":"09:00",
+"closes":"17:00"
+},
+"sameAs":[]
+});
+var B='https://static.wixstatic.com/media/';
+var products=window.ppProducts||[];
+if(products.length>0){
+var productItems=[];
+for(var i=0;i<products.length;i++){
+var pr=products[i];
+var imgUrl=pr[1][0]==='h'?pr[1]:B+pr[1]+'/v1/fit/w_600,h_600,q_85,enc_auto/'+pr[1];
+var safeSku=(pr[2]&&typeof pr[2]==='string'&&pr[2].length>0&&pr[2].length<=60)?pr[2]:('PFP-'+(i+1));
+productItems.push({
+"@type":"Product",
+"name":pr[0],
+"image":imgUrl,
+"url":SITE+'/product-page/'+({'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'}[pr[2]]||pr[2]),
+"sku":safeSku,
+"mpn":safeSku,
+"description":pr[0]+' — research material. Review the applicable lot documentation before ordering. Research use only.',
+"brand":{
+"@type":"Brand",
+"name":"Precision Labs"
+},
+"offers":{
+"@type":"Offer",
+"url":SITE+'/product-page/'+({'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'}[pr[2]]||pr[2]),
+"priceCurrency":"USD",
+"price":pr[3],
+"availability":"https://schema.org/InStock",
+"seller":{
+"@type":"Organization",
+"name":"Precision Labs"
+},
+"hasMerchantReturnPolicy":{
+"@type":"MerchantReturnPolicy",
+"applicableCountry":"US",
+"returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow",
+"merchantReturnDays":14
+},
+"shippingDetails":{
+"@type":"OfferShippingDetails",
+"shippingRate":{
+"@type":"MonetaryAmount",
+"value":"0",
+"currency":"USD"
+},
+"shippingDestination":{
+"@type":"DefinedRegion",
+"addressCountry":"US"
+},
+"deliveryTime":{
+"@type":"ShippingDeliveryTime",
+"handlingTime":{"@type":"QuantitativeValue","minValue":0,"maxValue":1,"unitCode":"DAY"},
+"transitTime":{"@type":"QuantitativeValue","minValue":2,"maxValue":5,"unitCode":"DAY"}
+}
+}
+}
+});
+}
+var itemListElements=[];
+for(var j=0;j<productItems.length;j++){
+itemListElements.push({
+"@type":"ListItem",
+"position":j+1,
+"item":productItems[j]
+});
+}
+addLD({
+"@context":"https://schema.org",
+"@type":"ItemList",
+"name":"Research Compounds — Precision Labs",
+"description":"Research materials including BPC-157, TB-500, Semaglutide, and additional catalog products. Review applicable lot documentation. Research use only.",
+"numberOfItems":productItems.length,
+"itemListElement":itemListElements
+});
+}
+var faqItems=[
+{q:"What are research compounds?",a:"Compounds are short chains of amino acids that serve as building blocks for proteins. Research compounds are synthesized for scientific study and laboratory use. All products sold by Precision Labs are intended strictly for research purposes and are not for human consumption."},
+{q:"How do I review product documentation?",a:"Review the lot-specific Certificate of Analysis or other documentation published for the product. Methods, results, and coverage vary by product and lot; contact us to request the current document before ordering."},
+{q:"How should I store my research compounds?",a:"Unreconstituted (lyophilized) compounds should be stored in a freezer (-20\u00B0C) for long-term storage or refrigerated (2-8\u00B0C) for short-term. Once reconstituted with bacteriostatic water, compounds should be refrigerated and used within 4-6 weeks."},
+{q:"What is your shipping policy?",a:"Orders placed before 2 PM PST ship same day. Free shipping on orders over $300. All packages are shipped in plain, discreet packaging with no product names on the label. Temperature-sensitive products are cold-packed."},
+{q:"Do you offer refunds or returns?",a:"Due to the nature of research chemicals, we cannot accept returns on opened products. Unopened, sealed products may be returned within 14 days for a full refund. If you receive a damaged or incorrect product, contact us immediately and we will replace it at no charge."},
+{q:"What payment methods do you accept?",a:"We accept major credit cards, cryptocurrency (Bitcoin, Ethereum), Zelle, and CashApp. Payment processing is secure and encrypted."},
+{q:"Where can I review sourcing and testing information?",a:"Sourcing and testing documentation varies by product and lot. Review the applicable lot document or contact us before ordering. Products are sold for research use only and are not represented as FDA-approved products."},
+{q:"How do I reconstitute research compounds?",a:"Add bacteriostatic water (BAC water) slowly down the side of the vial \u2014 never spray directly onto the lyophilized powder. Gently swirl until dissolved. The amount of BAC water depends on your desired concentration. We provide reconstitution guides with every order."},
+{q:"Is Precision Labs really veteran-owned?",a:"Yes. Precision Labs was founded by a United States Marine Corps veteran. The same discipline, integrity, and standards drilled into every Marine are applied to every aspect of this business \u2014 from sourcing and testing to shipping and customer service."},
+{q:"Do you offer bulk or wholesale pricing?",a:"Yes. For large research orders or institutional purchases, contact us directly for custom pricing. We offer volume discounts starting at 10+ units."}
+];
+var faqEntities=[];
+for(var f=0;f<faqItems.length;f++){
+faqEntities.push({
+"@type":"Question",
+"name":faqItems[f].q,
+"acceptedAnswer":{
+"@type":"Answer",
+"text":faqItems[f].a
+}
+});
+}
+addLD({
+"@context":"https://schema.org",
+"@type":"FAQPage",
+"mainEntity":faqEntities
+});
+addLD({
+"@context":"https://schema.org",
+"@type":"BreadcrumbList",
+"itemListElement":[
+{"@type":"ListItem","position":1,"name":"Home","item":SITE}
+]
+});
+}/* ORIGINAL HOMEPAGE CODE BELOW */
 var B='https://static.wixstatic.com/media/';
 var P=[
 ["5 Amino-1MQ 10mg","e76a5f_51c69b54a1ec4a5b8f1ca95adbe2c4db~mv2.png","5-amino-1mq-10mg",75],
@@ -802,18 +703,12 @@ if(!hasHP){mc.style.display='none';}
 if(!document.getElementById('pp-hdr')){var nb=document.createElement('div');nb.id='pp-hdr';nb.className='pp-hdr';nb.innerHTML='<div class="pp-hdr-left"><span id="pp-menu-btn" style="font-size:28px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;line-height:1">&#9776;</span></div><div class="pp-hdr-center">Precision Labs</div><div class="pp-hdr-right"><span id="pp-search-btn" style="font-size:22px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff">&#128269;</span><span id="pp-cart-btn" style="font-size:22px;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff">&#128722;</span></div>';document.body.appendChild(nb);var mo=document.createElement('div');mo.className='pp-mo';var mn=document.createElement('div');mn.className='pp-mn';mn.innerHTML='<button class="pp-mc" id="pp-mc">&times;</button><a data-nav="home">Home</a><a data-nav="store">Store</a><a data-nav="lab-testing">Lab Testing</a><a data-nav="calc">Reconstitution Calculator</a><a data-nav="about">About</a><a data-nav="services">Services</a><a data-nav="blog">Blog</a><a data-nav="contact">Contact</a><a data-nav="faq">FAQ</a>';document.body.appendChild(mo);document.body.appendChild(mn);var so=document.createElement('div');so.className='pp-so';var sb=document.createElement('div');sb.className='pp-sb';sb.innerHTML='<input type="text" placeholder="Search..." id="pp-si"><button id="pp-sx">&times;</button>';document.body.appendChild(so);document.body.appendChild(sb);document.getElementById('pp-menu-btn').onclick=function(){mn.classList.add('open');mo.classList.add('open');};document.getElementById('pp-mc').onclick=function(){mn.classList.remove('open');mo.classList.remove('open');};mo.onclick=function(){mn.classList.remove('open');mo.classList.remove('open');};document.getElementById('pp-search-btn').onclick=function(){sb.classList.add('open');so.classList.add('open');document.getElementById('pp-si').focus();};document.getElementById('pp-sx').onclick=function(){sb.classList.remove('open');so.classList.remove('open');};so.onclick=function(){sb.classList.remove('open');so.classList.remove('open');};function doSearch(){var q=document.getElementById('pp-si').value.trim();if(q){var r=P.filter(function(p){return p[0].toLowerCase().indexOf(q.toLowerCase())!==-1;});r.sort(function(a,b){return a[0]>b[0]?1:-1;});document.getElementById('pp-pg').innerHTML=rca(r)||'<p style="padding:30px;color:#555;text-align:center">No results</p>';document.getElementById('pp-grid-title').textContent='Results for "'+q+'"';sb.classList.remove('open');so.classList.remove('open');document.getElementById('pp-grid-title').scrollIntoView({behavior:'smooth'});}}document.getElementById('pp-si').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();doSearch();}};sb.querySelector('input').insertAdjacentHTML('afterend','<button id="pp-sg" style="background:#4770db;color:#fff;border:none;border-radius:40px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap">Go</button>');document.getElementById('pp-sg').onclick=doSearch;mn.onclick=function(e){var a=e.target.closest('[data-nav]');if(!a)return;mn.classList.remove('open');mo.classList.remove('open');var n=a.dataset.nav,pg=document.getElementById('pp-pg'),gt=document.getElementById('pp-grid-title');if(n==='home')window.scrollTo(0,0);if(n==='store'){pg.innerHTML=rc('All');gt.textContent='All Products';gt.scrollIntoView({behavior:'smooth'});}if(n==='about')window.location.href='/about-us';if(n==='services')window.location.href='/services';if(n==='lab-testing'){if(window.ppShowLabTesting)window.ppShowLabTesting();return;}if(n==='calc'){if(window.ppReconCalc)window.ppReconCalc();return;}if(n==='blog')window.location.href='/blog';if(n==='contact')window.location.href='/contact';if(n==='faq')window.location.href='/faq';};document.getElementById('pp-cart-btn').onclick=function(){window.location.href='/cart-page'+((window.ppAffiliate&&ppAffiliate.applied)?('?promo='+ppAffiliate.applied):'');};}
 if(hasHP)return;if(window.ppExtra){for(var x=0;x<window.ppExtra.length;x++){var dup=false;for(var y=0;y<P.length;y++){if(P[y][2]===window.ppExtra[x][2]){dup=true;break;}}if(!dup)P.push(window.ppExtra[x]);}}var d=document.createElement('div');d.id='pp-hp';
 (function(){var seen={},keep=[];for(var i=0;i<P.length;i++){var k=(P[i][2]||P[i][0]).toLowerCase().replace(/[^a-z0-9]/g,'');if(!seen[k]){seen[k]=1;keep.push(P[i]);}}P.length=0;for(var n=0;n<keep.length;n++)P.push(keep[n]);})();
-var PP_LIVE_PAGES={'5-amino-1mq-10mg':1,'alcohol-research-stack':1,'aod-9604-10mg':1,'ara-290-10mg':1,'bacteriostatic-water-10ml':1,'bacteriostatic-water-30ml':1,'bacteriostatic-water-3ml':1,'bacteriostatic-water-5ml':1,'beauty-blend-10ml':1,'bpc-157-10mg':1,'bpc-157-5mg':1,'bpc-157-tb-500-30ct-strawberry-watermelon':1,'cagrilintide-10mg':1,'cjc-1295-ipamorelin-5mg5mg':1,'detox-program':1,'diabetes-research-stack':1,'dsip-delta-sleep-inducing-peptide-10mg':1,'dsip-delta-sleep-inducing-peptide-15mg':1,'dsip-delta-sleep-inducing-peptide-5mg':1,'epitalon-10mg':1,'epitalon-50mg':1,'fat-burning-research-stack':1,'fat-dissolver-10ml':1,'ghk-cu-copper-100mg':1,'ghk-cu-copper-50mg':1,'glow-stack-70mg':1,'glutathione-1500mg':1,'hcg-5000iu':1,'hep-1-2mg':1,'hgh-15iu':1,'hgh-6mg':1,'humanin-10mg':1,'igf-1lr3-1mg':1,'ipamorelin-10mg':1,'ipamorelin-5mg':1,'kisspeptin-10mg':1,'klow-30ct-berry':1,'klow-80mg':1,'kpv-10mg':1,'l-carnitine-600ml':1,'lipo-c-10ml-wb12':1,'lipo-c-10ml-wo-b12':1,'ll-37-10mg':1,'melanotan-i-10mg':1,'melanotan-ii-10mg':1,'metalean-g3-4ct-mint':1,'mots-c-10mg':1,'mots-c-40mg':1,'nad-500mg':1,'nad-recharge-30ct-mint':1,'oxytocin-acetate-5mg':1,'p21-5mg':1,'pe-22-28-10mg':1,'pinealon-20mg':1,'pnc-27-10mg':1,'pnc-27-5mg':1,'pt-141-bremelanotide-10mg':1,'rt3-10mg':1,'rt3-30mg':1,'selank-10mg':1,'semaglutide-30mg':1,'semaglutide-5mg':1,'semax-10mg':1,'sermorelin-10mg':1,'sermorelin-5mg':1,'slu-pp-332-250mcg':1,'slu-pp-332-5mg':1,'ss-31-elamipretide-50mg':1,'super-human-blend-10ml':1,'tb500-10mg':1,'tb500-5mg':1,'tesamorelin-10mg':1,'thymosin-alpha-1-10mg':1,'thymosin-alpha-1-5mg':1,'tirzepatide-30mg':1,'tirzepatide-60mg':1,'u-100-syringes-pack-of-100':1,'u-100-syringes-pk-of-10':1,'wolverine-stack-bpc-157-10mg-tb500-10mg':1,'wolverine-stack-bpc-157-5mg-tb500-5mg':1};var PP_PAGE_SLUG={'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'};PP_LIVE_PAGES['ghkcu-copper-serum']=1;PP_LIVE_PAGES['research-starter-kit']=1;PP_LIVE_PAGES['rt3-20mg']=1;/* 2026-12-22 MB-101: 3 new Wix product pages live */
+var PP_LIVE_PAGES={'5-amino-1mq-10mg':1,'alcohol-research-stack':1,'aod-9604-10mg':1,'ara-290-10mg':1,'bacteriostatic-water-10ml':1,'bacteriostatic-water-30ml':1,'bacteriostatic-water-3ml':1,'bacteriostatic-water-5ml':1,'beauty-blend-10ml':1,'bpc-157-10mg':1,'bpc-157-5mg':1,'bpc-157-tb-500-30ct-strawberry-watermelon':1,'cagrilintide-10mg':1,'cjc-1295-ipamorelin-5mg5mg':1,'detox-program':1,'diabetes-research-stack':1,'dsip-delta-sleep-inducing-peptide-10mg':1,'dsip-delta-sleep-inducing-peptide-15mg':1,'dsip-delta-sleep-inducing-peptide-5mg':1,'epitalon-10mg':1,'epitalon-50mg':1,'fat-burning-research-stack':1,'fat-dissolver-10ml':1,'ghk-cu-copper-100mg':1,'ghk-cu-copper-50mg':1,'glow-stack-70mg':1,'glutathione-1500mg':1,'hcg-5000iu':1,'hep-1-2mg':1,'hgh-15iu':1,'hgh-6mg':1,'humanin-10mg':1,'igf-1lr3-1mg':1,'ipamorelin-10mg':1,'ipamorelin-5mg':1,'kisspeptin-10mg':1,'klow-30ct-berry':1,'klow-80mg':1,'kpv-10mg':1,'l-carnitine-600ml':1,'lipo-c-10ml-wb12':1,'lipo-c-10ml-wo-b12':1,'ll-37-10mg':1,'melanotan-i-10mg':1,'melanotan-ii-10mg':1,'metalean-g3-4ct-mint':1,'mots-c-10mg':1,'mots-c-40mg':1,'nad-500mg':1,'nad-recharge-30ct-mint':1,'oxytocin-acetate-5mg':1,'p21-5mg':1,'pe-22-28-10mg':1,'pinealon-20mg':1,'pnc-27-10mg':1,'pnc-27-5mg':1,'pt-141-bremelanotide-10mg':1,'rt3-10mg':1,'rt3-30mg':1,'selank-10mg':1,'semaglutide-30mg':1,'semaglutide-5mg':1,'semax-10mg':1,'sermorelin-10mg':1,'sermorelin-5mg':1,'slu-pp-332-250mcg':1,'slu-pp-332-5mg':1,'ss-31-elamipretide-50mg':1,'super-human-blend-10ml':1,'tb500-10mg':1,'tb500-5mg':1,'tesamorelin-10mg':1,'thymosin-alpha-1-10mg':1,'thymosin-alpha-1-5mg':1,'tirzepatide-30mg':1,'tirzepatide-60mg':1,'u-100-syringes-pack-of-100':1,'u-100-syringes-pk-of-10':1,'wolverine-stack-bpc-157-10mg-tb500-10mg':1,'wolverine-stack-bpc-157-5mg-tb500-5mg':1};var PP_PAGE_SLUG={'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'};PP_LIVE_PAGES['ghkcu-copper-serum']=1;PP_LIVE_PAGES['research-starter-kit']=1;PP_LIVE_PAGES['rt3-20mg']=1;
 function rca(list){var h='';list.forEach(function(p){var remote=p[1][0]==='h',im=remote?p[1]:B+p[1]+'/v1/fit/w_320,h_320,q_72,enc_auto/'+p[1],im2=remote?'':B+p[1]+'/v1/fit/w_180,h_180,q_68,enc_auto/'+p[1];var _hs=PP_PAGE_SLUG[p[2]]||p[2],_lnk=!!PP_LIVE_PAGES[_hs];h+=_lnk?('<a href="/product-page/'+_hs+'" data-slug="'+p[2]+'" class="pp-card" aria-label="View '+p[0]+' details">'):('<button type="button" data-slug="'+p[2]+'" class="pp-card" aria-label="View '+p[0]+' details">');h+='<div class="pp-card-img"><img src="'+im+'"'+(remote?'':' srcset="'+im2+' 180w, '+im+' 320w" sizes="(max-width:768px) 44vw, 260px"')+' alt="'+p[0]+'" loading="lazy" decoding="async" width="320" height="320"></div><div class="pp-card-info"><h3>'+p[0]+'</h3><div class="pp-price">$'+p[3]+'</div><span class="pp-atc">View details</span></div>'+(_lnk?'</a>':'</button>');});return h;}
-var rcN=0;function rc(cat){var l,cs=(window.ppCats||{})[cat]||'';if(cat==='All'){l=P.slice();}else{l=P.filter(function(p){return cs.indexOf(','+p[2]+',')>-1;});}l.sort(function(a,b){if(a[2]==='ghkcu-copper-serum')return -1;if(b[2]==='ghkcu-copper-serum')return 1;if(a[2]==='research-starter-kit')return -1;if(b[2]==='research-starter-kit')return 1;return a[0]>b[0]?1:-1;});rcN=l.length;return rca(l);}
+var rcN=0;function rc(cat){var l,cs=(window.ppCats||{})[cat]||'';if(cat==='All'){l=P.slice();}else{l=P.filter(function(p){return cs.indexOf(','+p[2]+',')>-1;});}l.sort(function(a,b){if(a[2]==='ghkcu-copper-serum')return-1;if(b[2]==='ghkcu-copper-serum')return 1;if(a[2]==='research-starter-kit')return-1;if(b[2]==='research-starter-kit')return 1;return a[0]>b[0]?1:-1;});rcN=l.length;return rca(l);}
 function rp(){var h='<span class="pp-cb active" data-cat="BS">Best Sellers</span><span class="pp-cb" data-cat="All">All Products</span>';Object.keys(CN).forEach(function(k){if(k!=='BS')h+='<span class="pp-cb" data-cat="'+k+'">'+CN[k]+'</span>';});return h;}
 var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp" srcset="https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-480.webp 480w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp 720w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-1080.webp 1080w" sizes="100vw" alt="Precision Labs research products" fetchpriority="high" decoding="async" width="1080" height="720"></div>'
-
-/* MB148: visible documentation and catalog paths on the existing home page. */
 +'<nav id="pp-research-links" aria-label="Research documentation" style="padding:18px 20px;background:#eff0f5;color:#0e1b4d;text-align:center"><p style="margin:0 0 12px"><strong>Research compounds with lot-level documentation.</strong> For laboratory research use only.</p><div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px"><a data-pp-cta="cta_catalog" href="/?catalog=all#pp-shop" style="display:inline-block;padding:12px 18px;border-radius:24px;background:#4770db;color:white;text-decoration:none;font-weight:700">Browse the Catalog</a><a data-pp-cta="cta_coa" href="/post/how-to-review-lot-specific-coa-research-materials" style="display:inline-block;padding:12px 18px;border-radius:24px;background:#fff;color:#0e1b4d;text-decoration:none;font-weight:700">How to Read a COA</a></div><div style="margin:12px 0 0;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px"><span>Review product details:</span><a data-pp-cta="cta_product" data-pp-item="bpc-157-10mg" href="/product-page/bpc-157-10mg" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:underline">BPC-157 10mg</a><a data-pp-cta="cta_product" data-pp-item="rt3-10mg" href="/product-page/rt3-10mg" style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:underline">RT3 10mg</a></div></nav>'
-
-/* ============================================================
-   TRUST BADGES — separated below hero with spacing
-   ============================================================ */
 +'<div id="pp-trust-badges" style="background:#0e1b4d;padding:22px 16px;margin-top:0;overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="display:flex;justify-content:center;align-items:center;gap:28px;min-width:max-content;margin:0 auto;max-width:1200px;flex-wrap:wrap">'+
 '<div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4770db" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg><div><div style="color:#fff;font-size:14px;font-weight:700;letter-spacing:.5px">RESEARCH USE ONLY</div><div style="color:#abb8e6;font-size:11px">Not for Human Use</div></div></div>'+
 '<div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4770db" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div><div style="color:#fff;font-size:14px;font-weight:700;letter-spacing:.5px">LOT DOCUMENTATION</div><div style="color:#abb8e6;font-size:11px">Review Before Ordering</div></div></div>'+
@@ -822,20 +717,12 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
 '<div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4770db" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5a2 2 0 01-2 2h-1"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><div><div style="color:#fff;font-size:14px;font-weight:700;letter-spacing:.5px">DISCREET</div><div style="color:#abb8e6;font-size:11px">Plain Packaging</div></div></div>'+
 '<div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4770db" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5a2 2 0 01-2 2h-1"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><div><div style="color:#fff;font-size:14px;font-weight:700;letter-spacing:.5px">FREE SHIPPING</div><div style="color:#abb8e6;font-size:11px">Orders Over $300</div></div></div>'+
 '</div></div>'
-
-/* ============================================================
-   WELCOME SECTION — Clean centered text block
-   ============================================================ */
 +'<div style="max-width:800px;margin:0 auto;padding:50px 20px 40px;text-align:center">'
 +'<h1 style="font-family:Archivo,sans-serif;font-size:32px;font-weight:800;color:#0e1b4d;margin:0 0 16px;line-height:1.2">Precision Labs Research Products</h1>'
 +'<p style="font-size:15px;color:rgba(14,27,77,0.75);line-height:1.8;max-width:680px;margin:0 auto 16px">Precision Labs is a Marine veteran-owned supplier focused on research materials, education, and documentation transparency. Review the applicable product and lot documents before ordering.</p>'
 +'<p style="font-size:13px;color:#888;font-style:italic;max-width:600px;margin:0 auto 24px;line-height:1.6">Products are research compounds provided strictly for laboratory research purposes only. Not for human consumption.</p>'
 +'<span onclick="document.getElementById(\'pp-shop\').scrollIntoView({behavior:\'smooth\'})" style="display:inline-block;padding:14px 36px;background:#4770db;color:#eff0f5;border-radius:40px;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s">Shop All</span>'
 +'</div>'
-
-/* ============================================================
-   RESEARCH CIRCLE MEMBERSHIP — 20% Off CTA
-   ============================================================ */
 +'<div style="max-width:1000px;margin:0 auto 30px;padding:0 20px">'
 +'<div style="background:#fff;border-radius:16px;padding:40px 32px;box-shadow:0 4px 20px rgba(0,0,0,.08);border:1px solid #e5e7eb">'
 +'<h2 style="font-family:Archivo,sans-serif;font-size:28px;font-weight:800;color:#000;margin:0 0 8px;text-align:center">Research Circle Membership</h2>'
@@ -860,26 +747,9 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
 +'</div>'
 +'<p style="text-align:center;margin:20px 0 0;font-size:12px;color:#000">ACH payment \u2022 Auto-renews monthly \u2022 Cancel anytime \u2022 Code active only while membership is current</p>'
 +'</div></div>'
-
-/* ============================================================
-   CATEGORY PILLS + PRODUCTS
-   ============================================================ */
 +'<div class="pp-cats" id="pp-shop">'+rp()+'</div><div style="text-align:center;margin:8px 0"><span onclick="window.location.href=\'/services\'" style="display:inline-block;padding:8px 20px;border-radius:40px;font-size:13px;font-weight:600;background:#4770db;color:#fff;cursor:pointer">Consultation</span></div><h2 class="pp-st" id="pp-grid-title">Best Sellers</h2><p class="pp-ss" id="pp-ss">'+((window.ppCatDesc||{}).BS||'')+'</p><p style="text-align:center;font-size:11px;color:#999;margin:0 0 10px">Research purposes only \u2022 Not for human use</p><div class="pp-grid"><p id="pp-cnt" style="text-align:center;font-size:13px;color:#888;margin:0 0 10px">'+rcN+' Products</p><div class="pp-products" id="pp-pg">'+bsH+'</div></div>'
-
-/* ============================================================
-   FEATURED PRODUCT — direct crawlable link to a priority page
-   ============================================================ */
 +'<div style="max-width:980px;margin:0 auto 26px;padding:0 20px"><div style="background:#fff;border:1px solid #dde2f0;border-radius:16px;padding:22px 20px;box-shadow:0 4px 18px rgba(14,27,77,.06)"><p style="margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4770db;font-weight:700">Featured Research Product</p><h3 style="font-family:Archivo,sans-serif;font-size:24px;color:#0e1b4d;margin:0 0 8px">Retatrutide 10mg documentation hub</h3><p style="margin:0 0 14px;font-size:14px;color:#444;line-height:1.7">Review the product page, batch documentation, and lab-testing resources for one of the site\'s highest-interest research products. Research use only. Not for human consumption.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a href="/product-page/retatrutide-10mg" style="display:inline-block;padding:12px 20px;border-radius:40px;background:#4770db;color:#fff;font-weight:700;text-decoration:none">View Product</a><a href="/lab-testing" style="display:inline-block;padding:12px 20px;border-radius:40px;background:#0e1b4d;color:#fff;font-weight:700;text-decoration:none">See Lab Testing</a><a href="/post/how-to-read-a-peptide-coa-in-2026-hplc-mass-spec-and-lot-matching" style="display:inline-block;padding:12px 20px;border-radius:40px;background:#eef2fd;color:#0e1b4d;font-weight:700;text-decoration:none">Read COA Guide</a></div></div></div>'
-
-/* ============================================================
-   REVIEWS / TESTIMONIALS SECTION
-   ============================================================ */
-
 +'<section id="pp-reviews" aria-label="Customer feedback" style="max-width:1200px;margin:30px auto 0;padding:0 20px"></section>'
-
-/* ============================================================
-   FAQ SECTION — shown on /faq or inline
-   ============================================================ */
 +'<div id="pp-faq-section" style="max-width:900px;margin:40px auto 0;padding:0 20px;display:'+(window.ppShowFAQ?'block':'none')+'">'
 +'<h2 style="text-align:center;font-family:Archivo,sans-serif;font-size:24px;font-weight:700;color:#0e1b4d;margin:0 0 6px">Frequently Asked Questions</h2>'
 +'<p style="text-align:center;font-size:13px;color:#888;margin:0 0 24px">Everything you need to know about our research compounds</p>'
@@ -894,10 +764,6 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
 +'<div class="pp-faq-item"><h3>Is Precision Labs really veteran-owned? <span>\u25BC</span></h3><p>Yes. Precision Labs was founded by a United States Marine Corps veteran. The same discipline, integrity, and standards drilled into every Marine are applied to every aspect of this business \u2014 from sourcing and testing to shipping and customer service.</p></div>'
 +'<div class="pp-faq-item"><h3>Do you offer bulk or wholesale pricing? <span>\u25BC</span></h3><p>Yes. For large research orders or institutional purchases, contact us directly for custom pricing. We offer volume discounts starting at 10+ units.</p></div>'
 +'</div>'
-
-/* ============================================================
-   NEWSLETTER SECTION — Stay in the Loop
-   ============================================================ */
 +'<div style="max-width:700px;margin:50px auto 40px;padding:40px 24px;text-align:center;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.06)">'
 +'<h2 style="font-family:Archivo,sans-serif;font-size:24px;font-weight:800;color:#0e1b4d;margin:0 0 8px">Stay in the Loop</h2>'
 +'<p style="font-size:14px;color:rgba(14,27,77,0.65);margin:0 0 24px;line-height:1.6">Be the first to know about new products and exclusive offers.</p>'
@@ -906,25 +772,19 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
 +'<button onclick="var em=document.getElementById(\'pp-nl-email\');if(em&&em.value.indexOf(\'@\')>0){em.style.display=\'none\';this.textContent=\'Subscribed!\';this.style.background=\'#2e7d32\';this.style.cursor=\'default\';}else if(em){em.style.borderColor=\'#e74c3c\';}" style="padding:14px 28px;background:#4770db;color:#fff;border:none;border-radius:40px;font-size:14px;font-weight:600;cursor:pointer;font-family:Archivo,sans-serif;white-space:nowrap">Subscribe</button>'
 +'</div>'
 +'</div>';
-
 document.body.appendChild(d);
-/* FAQ accordion toggle */
 d.addEventListener("click",function(e){var fi=e.target.closest(".pp-faq-item");if(fi){fi.classList.toggle("open");var sp=fi.querySelector("h3 span");if(sp)sp.textContent=fi.classList.contains("open")?"\u25B2":"\u25BC";}});
-/* If on /faq, scroll to FAQ and hide products */
 if(window.ppShowFAQ){document.getElementById("pp-faq-section").style.display="block";setTimeout(function(){document.getElementById("pp-faq-section").scrollIntoView({behavior:"smooth"});},500);}
 if(!document.getElementById('pp-footer')){var ft=document.createElement('div');ft.id='pp-footer';ft.style.cssText='background:#0e1b4d;padding:30px 20px 20px;text-align:center;font-family:Questrial,sans-serif;margin-top:0;position:relative;z-index:9000;width:100vw;box-sizing:border-box';ft.innerHTML='<div style="margin:0 0 12px"><span style="font-family:Archivo,sans-serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:1px">LEGAL</span></div><div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap"><span onclick="window.location.href=\'/terms\'" style="color:#abb8e6;font-size:13px;text-decoration:underline;font-weight:600;cursor:pointer">Terms of Service</span><span onclick="window.location.href=\'/disclaimer\'" style="color:#abb8e6;font-size:13px;text-decoration:underline;font-weight:600;cursor:pointer">Disclaimer</span><span onclick="window.location.href=\'/research-use\'" style="color:#abb8e6;font-size:13px;text-decoration:underline;font-weight:600;cursor:pointer">Research Use Only</span><span onclick="window.location.href=\'/faq\'" style="color:#abb8e6;font-size:13px;text-decoration:underline;font-weight:600;cursor:pointer">FAQ</span></div><div style="margin-top:16px;border-top:1px solid #1a2a6e;padding-top:14px"><span style="color:#556;font-size:11px">\u00A9 2026 Precision Labs. All rights reserved.</span></div>';document.body.appendChild(ft);}
 var hh=document.getElementById('pp-hide-home');if(hh)hh.remove();document.body.style.opacity='1';
 function showFallbackProductDetail(slug){var product=null;for(var i=0;i<P.length;i++){if(P[i][2]===slug){product=P[i];break;}}var backdrop=document.querySelector('.pp-modal-bg'),modal=document.getElementById('pp-modal');if(!product||!backdrop||!modal)return;var name=document.getElementById('pm-name'),price=document.getElementById('pm-price'),description=document.getElementById('pm-desc'),image=document.getElementById('pm-img'),add=document.getElementById('pm-atc'),buy=document.getElementById('pm-buy');if(name)name.textContent=product[0];if(price)price.textContent='$'+product[3];if(description)description.innerHTML='<p>Research-grade product. Review batch documentation before ordering.</p><p>For research use only. Not for human consumption.</p>';if(image){image.src=product[1][0]==='h'?product[1]:'https://static.wixstatic.com/media/'+product[1]+'/v1/fit/w_800,h_800,q_85,enc_auto/'+product[1];image.alt=product[0];}if(add)add.onclick=function(){if(window.ppCart){window.ppCart.add(slug);add.textContent='Added!';setTimeout(function(){add.textContent='Add to Cart';},1200);}};if(buy)buy.onclick=function(){if(window.ppCart){window.ppCart.add(slug);window.location.href='/cart-page';}};backdrop.classList.add('open');}
 d.addEventListener('click',function(e){var btn=e.target.closest('.pp-cb');if(btn){e.preventDefault();d.querySelectorAll('.pp-cb').forEach(function(x){x.classList.remove('active');});btn.classList.add('active');var cat=btn.getAttribute('data-cat');document.getElementById('pp-pg').innerHTML=rc(cat);document.getElementById('pp-cnt').textContent=rcN+' Products';document.getElementById('pp-grid-title').textContent=cat==='All'?'All Products':(CN[cat]||cat);var ss=document.getElementById('pp-ss');if(ss)ss.textContent=cat==='All'?'':((window.ppCatDesc||{})[cat]||'');document.getElementById('pp-grid-title').scrollIntoView({behavior:'smooth'});}var card=e.target.closest('.pp-card');if(card){if(card.tagName==='A'&&card.getAttribute('href')){if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;return;}e.preventDefault();e.stopPropagation();var sl=card.getAttribute('data-slug');if(!sl)return;if(window.ppDetail)window.ppDetail(sl);else showFallbackProductDetail(sl);}});
-/* Inject SEO structured data schemas */
 try{injectSEOSchema();}catch(e){console.warn('SEO schema injection error:',e);}
 }
 function tryGo(){if(!document.getElementById('pp-hp')){go();}}
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',tryGo,{once:true});}else{setTimeout(tryGo,0);}
 var ppHomeBootAttempts=0;var ppHomeBootTimer=setInterval(function(){ppHomeBootAttempts++;if((!document.getElementById('pp-hp')||!document.getElementById('pp-hdr'))&&(document.querySelector('#PAGES_CONTAINER')||document.querySelector('#SITE_PAGES'))){go();}if(document.getElementById('pp-hp')||ppHomeBootAttempts>=20)clearInterval(ppHomeBootTimer);},100);
 })();
-
-
 (function(){
 var S='https://www.purefusionpeptide.com/cdn/shop/files/';
 var F='https://www.purefusionpeptide.com/cdn/shop/files/';
@@ -1024,8 +884,8 @@ find:function(slug){var A=[].concat(window.ppProducts||[],window.ppExtra||[]);fo
 badge:function(){var b=document.getElementById('pp-cart-badge');if(!b)return;var n=this.count();b.textContent=n;b.style.display=n>0?'inline-block':'none';}
 };
 window.ppAffiliate={codes:{'FIRST10':{discount:0.10,label:'FIRST ORDER - 10% OFF'},'KIM10':{discount:0.10,label:'KIM - 10% OFF'},'MAGGIE':{discount:0.10,label:'MAGGIE - 10% OFF'},'GEORGE':{discount:0.07,label:'GEORGE - 7% OFF'},'JORGE':{discount:0.07,label:'JORGE - 7% OFF'},'KATHRYN':{discount:0.07,label:'KATHRYN - 7% OFF'},'RICKYJ':{discount:0.15,label:'RICKY J - 15% OFF'},'RICKY J':{discount:0.15,label:'RICKY J - 15% OFF'},'JESS':{discount:0.15,label:'JESS - 15% OFF'},'JESS15':{discount:0.15,label:'JESS - 15% OFF'},'JADE':{discount:0.15,label:'JADE - 15% OFF'},'ALEX':{discount:0.15,label:'ALEX - 15% OFF'},'CHERA88':{discount:0.12,label:'12% OFF'},'CODE12':{discount:0.12,label:'12% OFF'},'12':{discount:0.12,label:'12% OFF'}},applied:null,getDiscount:function(subtotal){if(!this.applied)return 0;var code=this.codes[this.applied];return code?Math.round(subtotal*code.discount*100)/100:0;},apply:function(code){var upper=code.toUpperCase().trim();if(this.codes[upper]){this.applied=upper;try{sessionStorage.setItem('pp_applied',upper);}catch(e){}return{success:true,label:this.codes[upper].label};}return{success:false};},remove:function(){this.applied=null;try{sessionStorage.removeItem('pp_applied');localStorage.removeItem('pp_applied');}catch(e){}},addCode:function(code,discount,label){this.codes[code.toUpperCase()]={discount:discount,label:label};try{var stored=JSON.parse(localStorage.getItem('pp-codes')||'{}');stored[code.toUpperCase()]={discount:discount,label:label};localStorage.setItem('pp-codes',JSON.stringify(stored));}catch(e){}}};try{var saved=JSON.parse(localStorage.getItem('pp-codes')||'{}');for(var k in saved)window.ppAffiliate.codes[k]=saved[k];}catch(e){}try{localStorage.removeItem('pp_applied');var _sa=sessionStorage.getItem('pp_applied');if(_sa&&window.ppAffiliate.codes[_sa]){window.ppAffiliate.applied=_sa;}else{sessionStorage.removeItem('pp_applied');window.ppAffiliate.applied=null;}}catch(e){}
-window.ppJoinMembership=function(tier){var TIERS={'99':{disc:0.15,label:'15% OFF',monthly:99,suf:'15'},'85':{disc:0.15,label:'15% OFF',monthly:85,suf:'15'},'75':{disc:0.10,label:'10% OFF',monthly:75,suf:'10'},'65':{disc:0.10,label:'10% OFF',monthly:65,suf:'10'}};var t=TIERS[tier]||TIERS['99'];var disc=t.disc;var label=t.label;var monthly=t.monthly;var existingOv=document.getElementById('pp-join-overlay');if(existingOv)existingOv.remove();var ov=document.createElement('div');ov.id='pp-join-overlay';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto';ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:32px 24px;max-height:90vh;overflow-y:auto;position:relative"><button onclick="document.getElementById(\'pp-join-overlay\').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:28px;cursor:pointer;color:#000">&times;</button><h2 style="font-family:Archivo,sans-serif;font-size:22px;font-weight:800;color:#000;margin:0 0 4px;text-align:center">Join Research Circle</h2><p style="font-size:14px;color:#000;margin:0 0 20px;text-align:center">'+label+' forever \u2022 $'+monthly+'/month ACH</p><div id="pp-join-step1"><label style="display:block;font-size:13px;font-weight:700;color:#000;margin:0 0 4px">First Name</label><input type="text" id="pp-join-name" placeholder="e.g. Linda" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 14px;box-sizing:border-box"><label style="display:block;font-size:13px;font-weight:700;color:#000;margin:0 0 4px">Email</label><input type="email" id="pp-join-email" placeholder="you@email.com" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 18px;box-sizing:border-box"><button id="pp-join-submit" style="width:100%;padding:14px;background:#4770db;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:700;cursor:pointer">Generate My Code</button><p style="font-size:11px;color:#000;text-align:center;margin:12px 0 0;line-height:1.5">ACH auto-renewal begins once Moov is live. You\'ll get an email with payment setup. Cancel anytime.</p></div><div id="pp-join-step2" style="display:none"></div></div>';document.body.appendChild(ov);var btn=document.getElementById('pp-join-submit');btn.onclick=function(){var nm=(document.getElementById('pp-join-name').value||'').trim();var em=(document.getElementById('pp-join-email').value||'').trim();if(nm.length<2){document.getElementById('pp-join-name').style.border='2px solid #c62828';return;}if(em.indexOf('@')<1){document.getElementById('pp-join-email').style.border='2px solid #c62828';return;}var code=nm.substring(0,3).toUpperCase().replace(/[^A-Z]/g,'')+t.suf;ppAffiliate.addCode(code,disc,label);ppAffiliate.apply(code);try{if(window.ppCartRefresh)ppCartRefresh();}catch(e){}/* membership lead stored locally; CRM capture via native Wix form (see audit) */document.getElementById('pp-join-step1').style.display='none';var s2=document.getElementById('pp-join-step2');s2.style.display='block';var note=encodeURIComponent('PP Membership '+code);var venmoUrl='https://venmo.com/?txn=pay&recipients=Vegasvip2&amount='+monthly+'&note='+note;var cashUrl='https://cash.app/$MillionairesClub777/'+monthly;s2.innerHTML='<div style="text-align:center"><div style="width:52px;height:52px;border-radius:50%;background:#e8f5e9;margin:0 auto 12px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><h3 style="font-family:Archivo,sans-serif;font-size:20px;font-weight:800;color:#000;margin:0 0 4px">You\'re in, '+nm+'!</h3><p style="font-size:13px;color:#000;margin:0 0 16px">Your code is applied to your cart.</p><div style="background:#f7f7f8;border:2px dashed #4770db;border-radius:12px;padding:16px 14px;margin:0 0 16px;text-align:center"><div style="font-size:11px;color:#000;letter-spacing:1px;font-weight:700;margin:0 0 4px">YOUR CODE</div><div style="font-family:Archivo,sans-serif;font-size:30px;font-weight:800;color:#000;letter-spacing:2px;margin:0 0 6px">'+code+'</div><div style="font-size:12px;color:#000">'+label+' every order</div></div><button onclick="navigator.clipboard.writeText(\''+code+'\').then(function(){var b=event.target;var o=b.textContent;b.textContent=\'\u2713 Copied!\';b.style.background=\'#2e7d32\';setTimeout(function(){b.textContent=o;b.style.background=\'#0e1b4d\'},1500)})" style="width:100%;padding:12px;background:#0e1b4d;color:#fff;border:none;border-radius:40px;font-size:14px;font-weight:700;cursor:pointer;margin:0 0 16px">Copy Code</button><div style="text-align:left;border-top:1px solid #eee;padding:14px 0 0;margin:0 0 12px"><div style="font-family:Archivo,sans-serif;font-size:15px;font-weight:800;color:#000;text-align:center;margin:0 0 4px">Pay $'+monthly+' to activate</div><p style="font-size:11px;color:#000;text-align:center;margin:0 0 12px;line-height:1.5">Membership activates once payment clears. Use your code on every order.</p><a href="'+venmoUrl+'" target="_blank" style="display:block;padding:13px;background:#008CFF;color:#fff;border-radius:40px;font-size:15px;font-weight:700;text-align:center;text-decoration:none;margin:0 0 8px">Pay $'+monthly+' with Venmo</a><a href="'+cashUrl+'" target="_blank" style="display:block;padding:13px;background:#00D632;color:#fff;border-radius:40px;font-size:15px;font-weight:700;text-align:center;text-decoration:none;margin:0 0 8px">Pay $'+monthly+' with Cash App</a><div onclick="var n=this.querySelector(\'.pp-copy-label\');navigator.clipboard.writeText(\'7029948002\').then(function(){n.textContent=\'\u2713 Copied — send $'+monthly+' note: '+code+'\';setTimeout(function(){n.textContent=\'Zelle: 7029948002 (tap to copy)\'},2500)})" style="display:block;padding:13px;background:#6D1ED4;color:#fff;border-radius:40px;font-size:14px;font-weight:700;text-align:center;cursor:pointer;margin:0 0 8px"><span style="font-weight:800;font-style:italic">Zelle</span> — <span class="pp-copy-label">Zelle: 7029948002 (tap to copy)</span></div></div><p style="font-size:11px;color:#000;margin:12px 0 0;line-height:1.5">After payment, we\'ll email '+em+' within 24h confirming activation. Auto-renewal via Moov ACH launches once approved.</p></div>';};ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});};
-window.ppShipping={standard:9.99,express:14.95,freeThreshold:300,selected:'standard',getFee:function(subtotal){var disc=ppAffiliate.getDiscount(subtotal);var afterDisc=subtotal-disc;if(afterDisc>=this.freeThreshold)return 0;return this.selected==='express'?this.express:this.standard;},getMethod:function(subtotal){var disc=ppAffiliate.getDiscount(subtotal);var afterDisc=subtotal-disc;if(afterDisc>=this.freeThreshold)return 'Free Shipping';return this.selected==='express'?'Express Shipping (2-3 business days)':'Standard Shipping (5-7 business days)';},getDelivery:function(subtotal){return this.selected==='express'?'2-3 business days':'5-7 business days';},getTotal:function(subtotal){var disc=ppAffiliate.getDiscount(subtotal);return(subtotal-disc)+this.getFee(subtotal);}};
+window.ppJoinMembership=function(tier){var TIERS={'99':{disc:0.15,label:'15% OFF',monthly:99,suf:'15'},'85':{disc:0.15,label:'15% OFF',monthly:85,suf:'15'},'75':{disc:0.10,label:'10% OFF',monthly:75,suf:'10'},'65':{disc:0.10,label:'10% OFF',monthly:65,suf:'10'}};var t=TIERS[tier]||TIERS['99'];var disc=t.disc;var label=t.label;var monthly=t.monthly;var existingOv=document.getElementById('pp-join-overlay');if(existingOv)existingOv.remove();var ov=document.createElement('div');ov.id='pp-join-overlay';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto';ov.innerHTML='<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:32px 24px;max-height:90vh;overflow-y:auto;position:relative"><button onclick="document.getElementById(\'pp-join-overlay\').remove()" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:28px;cursor:pointer;color:#000">&times;</button><h2 style="font-family:Archivo,sans-serif;font-size:22px;font-weight:800;color:#000;margin:0 0 4px;text-align:center">Join Research Circle</h2><p style="font-size:14px;color:#000;margin:0 0 20px;text-align:center">'+label+' forever \u2022 $'+monthly+'/month ACH</p><div id="pp-join-step1"><label style="display:block;font-size:13px;font-weight:700;color:#000;margin:0 0 4px">First Name</label><input type="text" id="pp-join-name" placeholder="e.g. Linda" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 14px;box-sizing:border-box"><label style="display:block;font-size:13px;font-weight:700;color:#000;margin:0 0 4px">Email</label><input type="email" id="pp-join-email" placeholder="you@email.com" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 18px;box-sizing:border-box"><button id="pp-join-submit" style="width:100%;padding:14px;background:#4770db;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:700;cursor:pointer">Generate My Code</button><p style="font-size:11px;color:#000;text-align:center;margin:12px 0 0;line-height:1.5">ACH auto-renewal begins once Moov is live. You\'ll get an email with payment setup. Cancel anytime.</p></div><div id="pp-join-step2" style="display:none"></div></div>';document.body.appendChild(ov);var btn=document.getElementById('pp-join-submit');btn.onclick=function(){var nm=(document.getElementById('pp-join-name').value||'').trim();var em=(document.getElementById('pp-join-email').value||'').trim();if(nm.length<2){document.getElementById('pp-join-name').style.border='2px solid #c62828';return;}if(em.indexOf('@')<1){document.getElementById('pp-join-email').style.border='2px solid #c62828';return;}var code=nm.substring(0,3).toUpperCase().replace(/[^A-Z]/g,'')+t.suf;ppAffiliate.addCode(code,disc,label);ppAffiliate.apply(code);try{if(window.ppCartRefresh)ppCartRefresh();}catch(e){}document.getElementById('pp-join-step1').style.display='none';var s2=document.getElementById('pp-join-step2');s2.style.display='block';var note=encodeURIComponent('PP Membership '+code);var venmoUrl='https://venmo.com/?txn=pay&recipients=Vegasvip2&amount='+monthly+'&note='+note;var cashUrl='https://cash.app/$MillionairesClub777/'+monthly;s2.innerHTML='<div style="text-align:center"><div style="width:52px;height:52px;border-radius:50%;background:#e8f5e9;margin:0 auto 12px;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div><h3 style="font-family:Archivo,sans-serif;font-size:20px;font-weight:800;color:#000;margin:0 0 4px">You\'re in, '+nm+'!</h3><p style="font-size:13px;color:#000;margin:0 0 16px">Your code is applied to your cart.</p><div style="background:#f7f7f8;border:2px dashed #4770db;border-radius:12px;padding:16px 14px;margin:0 0 16px;text-align:center"><div style="font-size:11px;color:#000;letter-spacing:1px;font-weight:700;margin:0 0 4px">YOUR CODE</div><div style="font-family:Archivo,sans-serif;font-size:30px;font-weight:800;color:#000;letter-spacing:2px;margin:0 0 6px">'+code+'</div><div style="font-size:12px;color:#000">'+label+' every order</div></div><button onclick="navigator.clipboard.writeText(\''+code+'\').then(function(){var b=event.target;var o=b.textContent;b.textContent=\'\u2713 Copied!\';b.style.background=\'#2e7d32\';setTimeout(function(){b.textContent=o;b.style.background=\'#0e1b4d\'},1500)})" style="width:100%;padding:12px;background:#0e1b4d;color:#fff;border:none;border-radius:40px;font-size:14px;font-weight:700;cursor:pointer;margin:0 0 16px">Copy Code</button><div style="text-align:left;border-top:1px solid #eee;padding:14px 0 0;margin:0 0 12px"><div style="font-family:Archivo,sans-serif;font-size:15px;font-weight:800;color:#000;text-align:center;margin:0 0 4px">Pay $'+monthly+' to activate</div><p style="font-size:11px;color:#000;text-align:center;margin:0 0 12px;line-height:1.5">Membership activates once payment clears. Use your code on every order.</p><a href="'+venmoUrl+'" target="_blank" style="display:block;padding:13px;background:#008CFF;color:#fff;border-radius:40px;font-size:15px;font-weight:700;text-align:center;text-decoration:none;margin:0 0 8px">Pay $'+monthly+' with Venmo</a><a href="'+cashUrl+'" target="_blank" style="display:block;padding:13px;background:#00D632;color:#fff;border-radius:40px;font-size:15px;font-weight:700;text-align:center;text-decoration:none;margin:0 0 8px">Pay $'+monthly+' with Cash App</a><div onclick="var n=this.querySelector(\'.pp-copy-label\');navigator.clipboard.writeText(\'7029948002\').then(function(){n.textContent=\'\u2713 Copied — send $'+monthly+' note: '+code+'\';setTimeout(function(){n.textContent=\'Zelle: 7029948002 (tap to copy)\'},2500)})" style="display:block;padding:13px;background:#6D1ED4;color:#fff;border-radius:40px;font-size:14px;font-weight:700;text-align:center;cursor:pointer;margin:0 0 8px"><span style="font-weight:800;font-style:italic">Zelle</span> — <span class="pp-copy-label">Zelle: 7029948002 (tap to copy)</span></div></div><p style="font-size:11px;color:#000;margin:12px 0 0;line-height:1.5">After payment, we\'ll email '+em+' within 24h confirming activation. Auto-renewal via Moov ACH launches once approved.</p></div>';};ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});};
+window.ppShipping={standard:9.99,express:14.95,freeThreshold:300,selected:'standard',getFee:function(subtotal){var disc=ppAffiliate.getDiscount(subtotal);var afterDisc=subtotal-disc;if(afterDisc>=this.freeThreshold)return 0;return this.selected==='express'?this.express:this.standard;},getMethod:function(subtotal){var disc=ppAffiliate.getDiscount(subtotal);var afterDisc=subtotal-disc;if(afterDisc>=this.freeThreshold)return'Free Shipping';return this.selected==='express'?'Express Shipping (2-3 business days)':'Standard Shipping (5-7 business days)';},getDelivery:function(subtotal){return this.selected==='express'?'2-3 business days':'5-7 business days';},getTotal:function(subtotal){var disc=ppAffiliate.getDiscount(subtotal);return(subtotal-disc)+this.getFee(subtotal);}};
 window.ppReconCalc=function(){
 var ex=document.getElementById('pp-rc-overlay');if(ex){ex.remove();document.documentElement.classList.remove('pp-rc-open');document.body.classList.remove('pp-rc-open');return;}
 if(!document.getElementById('pp-rc-css')){var s=document.createElement('style');s.id='pp-rc-css';s.textContent='html.pp-rc-open,body.pp-rc-open{overflow:hidden!important;height:100%!important}body.pp-rc-open>*:not(#pp-rc-overlay):not(#pp-age-gate){display:none!important;visibility:hidden!important}#pp-rc-overlay{position:fixed;inset:0;z-index:2147483000;background:#0e1b4d!important;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Questrial,-apple-system,BlinkMacSystemFont,sans-serif}#pp-rc-overlay *{box-sizing:border-box}.pp-rc-in{max-width:560px;margin:0 auto;padding:24px 20px 60px}.pp-rc-x{position:fixed;top:14px;right:16px;z-index:99995;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:50%;width:40px;height:40px;font-size:24px;cursor:pointer}.pp-rc-eyebrow{color:#d4af37;font-family:Archivo,sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;margin:8px 0 6px}.pp-rc-h1{font-family:Archivo,sans-serif;font-size:34px;font-weight:800;color:#fff;line-height:1.05;margin:0 0 10px;letter-spacing:-.5px}.pp-rc-sub{color:#aab4c8;font-size:15px;line-height:1.5;margin:0 0 24px}.pp-rc-lbl{color:#fff;font-family:Archivo,sans-serif;font-size:16px;font-weight:700;margin:22px 0 10px}.pp-rc-row{display:flex;flex-wrap:wrap;gap:10px}.pp-rc-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#dfe5f2;padding:12px 20px;border-radius:30px;font-size:15px;cursor:pointer;transition:.15s}.pp-rc-pill.on{background:#4770db!important;border-color:transparent;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(71,112,219,.4)}.pp-rc-inp{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;margin:10px 0 0;background:#f4f6fb;color:#0e1b4d;font-weight:600}.pp-rc-out{background:#16224a!important;border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:22px 20px;margin:26px 0 0}.pp-rc-out-lbl{color:#aab4c8;font-size:14px;margin:0 0 4px}.pp-rc-out-big{font-family:Archivo,sans-serif;font-size:44px;font-weight:800;color:#fff;line-height:1;margin:0 0 6px}.pp-rc-out-big span{color:#d4af37;font-size:24px;font-weight:700}.pp-rc-out-sub{color:#8fa0c0;font-size:14px;margin:6px 0 0}.pp-rc-warn{color:#ffb4a0;font-size:13px;margin:10px 0 0}.pp-rc-disc{color:#7a86a6;font-size:12px;line-height:1.6;margin:24px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.1)}';document.head.appendChild(s);}
@@ -1102,14 +962,9 @@ msg+='\u{1F69A} Method: '+shipMethod+'\n\n';
 msg+='\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\n';
 msg+='\u{26A0}\u{FE0F} ACTION NEEDED: Confirm payment received';
 try{fetch('https://textbelt.com/text',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:'+17029948002',message:'Precision Labs Order '+oid+': $'+amt.toFixed(2)+' via '+method+' from '+name+'. '+itemLines.join(', ')+'. Ship to '+city+' '+state+' '+zip,key:'textbelt'})}).catch(function(){});}catch(e2){}
-/* Send order confirmation email to customer */
 try{var orderData={orderId:oid,vid:(localStorage.getItem('pp_vid')||''),customerName:name,customerEmail:email,customerPhone:phone,shippingAddress:fullAddr,paymentMethod:method,items:orderItems,subtotal:subtotal,shippingMethod:shipMethod,shippingFee:shipFee,orderTotal:amt,total:amt,estimatedDelivery:shipDelivery,orderDate:ts};
 fetch('https://formsubmit.co/ajax/e6b18531dc6882b2edff2593d4136d92',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:'NEW ORDER '+oid+' - $'+amt.toFixed(2)+' ('+method+')',_template:'table',orderId:oid,date:ts,customer:name,email:email,phone:phone,shipTo:fullAddr,payment:method,items:items.join(' | '),subtotal:'$'+subtotal.toFixed(2),shipping:shipMethod,total:'$'+amt.toFixed(2),fullOrder:msg})}).catch(function(){});
-/* Fallback: store order data for local script pickup */
 try{localStorage.setItem('pp_last_order',JSON.stringify(orderData));}catch(ls){}
-/* Funnel attribution: only Square posts a purchase (on its ?order=confirmed redirect), so
-   Zelle/Venmo/Cash App/crypto orders never reached the tracker and the funnel read
-   "checkouts started, 0 completed". Record those here as pending_manual at confirm time. */
 try{if(!/^Square/.test(String(method))){var _mo={};for(var _k in orderData){_mo[_k]=orderData[_k];}_mo.source='manual_pending';_mo.status='pending_manual';
 fetch('https://bennies-mac-mini-1.tail121a00.ts.net/analytics/api/purchase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_mo)}).catch(function(){});
 window.ppResolveApi().then(function(api){return fetch(api+'/api/record-purchase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_mo)});}).catch(function(){});}}catch(_me){}
@@ -1259,9 +1114,6 @@ OS:',research-starter-kit,bpc-157-tb-500-30ct-strawberry-watermelon,klow-30ct-be
 MR:',5-amino-1mq-10mg,alcohol-research-stack,ara-290-10mg,bacteriostatic-water-10ml,bacteriostatic-water-3ml,beauty-blend-10ml,cagrilintide-10mg,diabetes-research-stack,dsip-delta-sleep-inducing-peptide-10mg,dsip-delta-sleep-inducing-peptide-15mg,dsip-delta-sleep-inducing-peptide-5mg,epitalon-50mg,fat-burning-research-stack,fat-dissolver-10ml,hcg-5000iu,hep-1-2mg,hgh-15iu,hgh-6mg,humanin-10mg,igf-1lr3-1mg,ipamorelin-5mg,kisspeptin-10mg,l-carnitine-600ml,lipo-c-10ml-wb12,lipo-c-10ml-wo-b12,ll-37-10mg,mots-c-40mg,oxytocin-acetate-5mg,p21-5mg,pe-22-28-10mg,pnc-27-10mg,pnc-27-5mg,semaglutide-30mg,sermorelin-10mg,sermorelin-5mg,slu-pp-332-250mcg,slu-pp-332-5mg,super-human-blend-10ml,thymosin-alpha-1-5mg,tirzepatide-60mg,u-100-syringes-pack-of-100,u-100-syringes-pk-of-10,'
 };
 })();
-
-
-
 (function(){
 var path=window.location.pathname;
 var isHome=path==='/'||path==='/home'||path==='';
@@ -1277,10 +1129,8 @@ var isLabTesting=path==='/lab-testing';
 var isFAQ=path==='/faq';
 var isCheckoutRoute=/^\/(checkout|thank-you-page|pay|payment|order-confirmation|wix-checkout)(\/|$)/i.test(path);
 var isCustomShell=isContact||isAbout||isServices||isCart||isBlog||isTerms||isDisclaimer||isResearch||isLabTesting||isFAQ;
-// Anti-blank guard: always clears pp-hide-wix and restores body visibility. Never leaves a page blank.
 function ppAntiBlank(){var hw=document.getElementById('pp-hide-wix');if(hw)hw.remove();if(document.body){document.body.style.setProperty('opacity','1','important');document.body.style.setProperty('visibility','visible','important');}}
 if(isCheckoutRoute){ppAntiBlank();document.addEventListener('DOMContentLoaded',ppAntiBlank);window.addEventListener('load',ppAntiBlank);}
-// pp-hide-wix ONLY on custom-shell routes, never on /checkout or other non-shell routes (payment methods must stay visible).
 if(isCustomShell&&!isCheckoutRoute){var hs=document.createElement('style');hs.id='pp-hide-wix';hs.textContent='body{opacity:0!important}#masterPage,#PAGES_CONTAINER,#SITE_PAGES,#SITE_CONTAINER,#site-root,#BACKGROUND_GROUP,#SITE_HEADER,#SITE_FOOTER,header,footer,[id^=comp-]{display:none!important}body{background:#eff0f5!important}';document.head.appendChild(hs);setTimeout(ppAntiBlank,1200);}
 var B='https://static.wixstatic.com/media/';
 if(!isHome&&!isCustomShell)return;
@@ -1326,7 +1176,6 @@ document.body.appendChild(sv);
 document.getElementById('pp-book-form').onsubmit=function(e){e.preventDefault();var form=this,btn=form.querySelector('button[type="submit"]'),nm=document.getElementById('pp-bk-name').value.trim(),em=document.getElementById('pp-bk-email').value.trim(),ph=document.getElementById('pp-bk-phone').value.trim(),tp=document.getElementById('pp-bk-type').value,nt=(document.getElementById('pp-bk-notes').value||'').trim();btn.disabled=true;btn.textContent='Sending...';window.ppResolveApi().then(function(api){return fetch(api+'/api/consultation-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,email:em,phone:ph,type:tp,notes:nt})});}).then(function(r){if(!r.ok)throw new Error('request-failed');return r.json();}).then(function(){form.innerHTML='<div style="text-align:center;padding:30px 0"><h2 style="color:#0e1b4d;margin:0 0 8px">Request Received!</h2><p style="color:#555;font-size:14px;margin:0 0 4px">Thanks '+nm+', we\'ll reach out within 24 hours to schedule your consultation.</p><p style="color:#888;font-size:13px;margin:12px 0 0">Check your email and phone for confirmation.</p></div>';}).catch(function(){btn.disabled=false;btn.textContent='Request Consultation';alert('We could not send your request. Please try again or use the Contact page.');});};
 }
 var ppDescCache=null;
-/* MB148: retired 404 description endpoint; retain the existing bundled fallback content. */
 window.ppExtraDesc=window.ppExtraDesc||{
 'research-starter-kit':'<p><strong>Research starter kit contents.</strong></p><ul><li>15 insulin syringes</li><li>15 individually sealed alcohol prep pads</li><li>1 reconstitution needle</li><li>Reconstitution supplies included with this kit</li></ul><p>Review each component label and applicable product documentation before use.</p><em>For research use only. Not for human consumption.</em>',
 'retatrutide-10mg':'<p><strong>Retatrutide 10mg</strong> is a high-interest research listing for researchers comparing modern metabolic compound documentation. The page is designed to keep the purchase path and the verification path together.</p><ul><li>Review batch documentation on the <a href="/lab-testing">Lab Testing &amp; COAs</a> page before ordering.</li><li>Use the <a href="/post/how-to-read-a-peptide-coa-in-2026-hplc-mass-spec-and-lot-matching">COA guide</a> to check identity, purity, and lot matching.</li><li>Confirm storage and handling details before the vial is moved into a study workflow.</li></ul><p>Research use only. Not for human consumption. Ask us about lot documentation before ordering.</p>',
@@ -1366,12 +1215,10 @@ if(html){descEl.innerHTML=html;discEl.style.display='none';}else{descEl.innerHTM
 });
 mbg.classList.add('open');
 window.scrollTo(0,0);
-/* JSON-LD Product Schema */
 var oldLd=document.getElementById('pp-product-ld');if(oldLd)oldLd.remove();
 var pld=document.createElement('script');pld.type='application/ld+json';pld.id='pp-product-ld';
 loadDescs().then(function(descs){var desc=descs[slug]||'Research material. Review the applicable lot documentation before ordering.';desc=desc.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().substring(0,300);var safeSku=(slug&&slug.length>0&&slug.length<=60)?slug:('PFP-'+(prod[0]||'').replace(/[^a-z0-9]+/gi,'-').slice(0,40));pld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":prod[0],"image":document.getElementById('pm-img').src,"url":"https://www.precisionusalabs.com/product-page/"+slug,"sku":safeSku,"mpn":safeSku,"description":desc,"brand":{"@type":"Brand","name":"Precision Labs"},"offers":{"@type":"Offer","priceCurrency":"USD","price":String(prod[3]),"availability":"https://schema.org/InStock","url":"https://www.precisionusalabs.com/product-page/"+slug,"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}});document.head.appendChild(pld);});
 var curSlug=slug;
-/* dose-variant picker (two squares) — swaps SKU + price in-modal. Add groups here. */
 (function(){
 var GROUPS={'retatrutide-10mg':['retatrutide-10mg','retatrutide-20mg'],'retatrutide-20mg':['retatrutide-10mg','retatrutide-20mg']};
 var old=document.getElementById('pm-dose');if(old)old.remove();
@@ -1399,12 +1246,12 @@ document.getElementById('pm-buy').onclick=function(){if(window.ppCart){ppCart.ad
 }
 function initCartPage(){if(!isCart||!document.body)return;injectPageShell();if(window.ppCartPage)ppCartPage();}
 function initBlog(){if(!isBlog||!document.body||document.getElementById('pp-blog'))return;injectPageShell();var posts=[
-  ['Research Product Documentation','How to review identity, purity, lot numbers, and supporting laboratory records.'],
-  ['Reading a Certificate of Analysis','A practical guide to test methods, reported values, and document verification.'],
-  ['Research Storage Fundamentals','General handling and storage considerations for laboratory research materials.'],
-  ['Third-Party Testing Explained','What independent testing can establish and what it cannot establish.'],
-  ['Building a Research Checklist','A repeatable checklist for documentation, labeling, handling, and recordkeeping.'],
-  ['Understanding Product Labels','How to compare product identity, lot information, and approved reference records.']
+['Research Product Documentation','How to review identity, purity, lot numbers, and supporting laboratory records.'],
+['Reading a Certificate of Analysis','A practical guide to test methods, reported values, and document verification.'],
+['Research Storage Fundamentals','General handling and storage considerations for laboratory research materials.'],
+['Third-Party Testing Explained','What independent testing can establish and what it cannot establish.'],
+['Building a Research Checklist','A repeatable checklist for documentation, labeling, handling, and recordkeeping.'],
+['Understanding Product Labels','How to compare product identity, lot information, and approved reference records.']
 ];var bl=document.createElement('div');bl.id='pp-blog';bl.className='pp-cf';bl.style.maxWidth='900px';bl.innerHTML='<div style="display:grid;gap:14px;margin:18px 0 26px;padding:22px;border:1px solid #dfe5f3;border-radius:16px;background:linear-gradient(180deg,#f8faff,#eef3fb)"><p class="pp-badge" style="margin:0">RESEARCH EDUCATION</p><h1 style="margin:0;font-size:34px;line-height:1.08">Precision Labs Research Education</h1><p style="margin:0;max-width:760px;text-align:left;font-size:15px;line-height:1.7;color:#3f4a67">Documentation-first guides for qualified laboratory researchers. Start with lab-testing standards, COA reading, and product documentation best practices.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><a href="/lab-testing" style="display:inline-block;padding:11px 16px;border-radius:999px;background:#0e1b4d;color:#fff;text-decoration:none;font-weight:700;font-size:13px">Lab Testing &amp; COAs</a><a href="/post/how-to-verify-peptide-purity-coa-testing-guide" style="display:inline-block;padding:11px 16px;border-radius:999px;background:#fff;color:#0e1b4d;text-decoration:none;font-weight:700;font-size:13px;border:1px solid #cbd5ea">COA Guide</a><a href="/product-page/retatrutide-10mg" style="display:inline-block;padding:11px 16px;border-radius:999px;background:#fff;color:#0e1b4d;text-decoration:none;font-weight:700;font-size:13px;border:1px solid #cbd5ea">Retatrutide 10mg</a></div></div><div id="pp-blog-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px"></div>';var anchor=document.getElementById('pp-hdr');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bl,anchor.nextSibling);else document.body.appendChild(bl);var grid=document.getElementById('pp-blog-grid');posts.forEach(function(p){var a=document.createElement('article');a.style.cssText='background:#f7f8fc;border:1px solid #e1e4ee;border-radius:8px;padding:20px';a.innerHTML='<h2 style="font-size:17px;margin:0 0 8px">'+p[0]+'</h2><p style="text-align:left;margin:0;font-size:13px">'+p[1]+'</p>';grid.appendChild(a);});try{var blocks=document.querySelectorAll('section,div');for(var i=0;i<blocks.length;i++){var txt=(blocks[i].textContent||'').replace(/\s+/g,' ').trim();if(txt==='WELCOME'||txt.indexOf('Welcome visitors to your site with a short, engaging introduction.')!==-1){if(txt.length<1000){blocks[i].style.display='none';blocks[i].setAttribute('aria-hidden','true');}}}}catch(e){}}
 function initTerms(){if(!isTerms||!document.body||document.getElementById('pp-terms'))return;injectPageShell();var tm=document.createElement('div');tm.id='pp-terms';tm.className='pp-cf';tm.style.maxWidth='720px';tm.innerHTML='<h1>Terms of Service</h1><p style="font-size:12px;color:#888;text-align:center;margin:0 0 20px">Last Updated: March 11, 2026</p>'
 +'<h2>1. Acceptance of Terms</h2><p style="text-align:left">By accessing or using the Precision Labs website (the \u201cSite\u201d), you confirm that you are at least 18 years of age, possess the legal capacity to enter into a binding agreement, and agree to be bound by these Terms of Service (\u201cTerms\u201d). If you are accessing the Site on behalf of an organization, you represent and warrant that you have the authority to bind that organization to these Terms.</p>'
@@ -1458,7 +1305,6 @@ function initResearch(){if(!isResearch||!document.body||document.getElementById(
 +'<div style="display:flex;gap:12px;justify-content:center;margin:24px 0;flex-wrap:wrap"><span onclick="window.location.href=\'/\'" style="display:inline-block;padding:14px 28px;background:#4770db;color:#fff;border-radius:40px;font-size:15px;font-weight:600;cursor:pointer">Browse Products</span><span onclick="window.location.href=\'/disclaimer\'" style="display:inline-block;padding:14px 28px;background:#0e1b4d;color:#fff;border-radius:40px;font-size:15px;font-weight:600;cursor:pointer">Read Full Disclaimer</span></div>'
 +'<p style="margin-top:20px;text-align:center"><span onclick="window.location.href=\'/\'" style="color:#4770db;font-weight:600;cursor:pointer">\u2190 Back to Home</span></p>';
 document.body.appendChild(rp);}
-/* Lab Testing as full-screen overlay — works from ANY page, no Wix route needed */
 (function(){
 var SC='';
 var COA_DATA=[
@@ -1508,19 +1354,13 @@ var ltHTML='<button class="pp-lt-close" onclick="this.parentElement.remove()">&t
 window.ppShowLabTesting=function(){if(document.querySelector('.pp-lt-overlay'))return;var ov=document.createElement('div');ov.className='pp-lt-overlay';ov.innerHTML=ltHTML;document.body.appendChild(ov);ov.scrollTop=0;};
 })();
 function initLabTesting(){if(!isLabTesting)return;
-/* Use injectPageShell to properly hide Wix 404 and show our UI */
 injectPageShell();
-/* Remove the hide-wix opacity:0 style */
 var hw=document.getElementById('pp-hide-wix');if(hw)hw.remove();
-/* Force body visible */
 var rv=document.createElement('style');rv.id='pp-lt-visible';rv.textContent='body{opacity:1!important;background:#eff0f5!important}';document.head.appendChild(rv);
 document.body.style.cssText='opacity:1!important;background:#eff0f5!important;overflow:auto!important';
-/* Hide ALL Wix elements aggressively */
 ['#PAGES_CONTAINER','#SITE_PAGES','#masterPage','#BACKGROUND_GROUP','#site-root','#SCROLL_TO_TOP','#SITE_HEADER','#SITE_FOOTER'].forEach(function(s){var el=document.querySelector(s);if(el)el.style.cssText='display:none!important';});
 document.querySelectorAll('[id^="comp-"]').forEach(function(c){c.style.display='none';});
-/* Show lab testing overlay */
 if(window.ppShowLabTesting){window.ppShowLabTesting();}
-/* Mark as initialized */
 var marker=document.createElement('div');marker.id='pp-lab-testing';document.body.appendChild(marker);
 }
 function initFAQ(){if(!isFAQ||!document.body||document.getElementById('pp-faq'))return;injectPageShell();var fq=document.createElement('div');fq.id='pp-faq';fq.className='pp-cf';fq.style.maxWidth='720px';
@@ -1549,7 +1389,6 @@ h+='</div>';
 h+='<div style="background:#f8f9fc;border-radius:12px;padding:24px;text-align:center;margin:24px 0"><h2 style="font-size:18px;color:#0e1b4d;margin:0 0 8px">Still have questions?</h2><p style="font-size:14px;color:#555;margin:0 0 16px">Our team responds within hours.</p><span onclick="window.location.href=\'/contact\'" style="display:inline-block;padding:14px 28px;background:#4770db;color:#fff;border-radius:40px;font-size:15px;font-weight:600;cursor:pointer">Contact Us</span></div>';
 h+='<p style="margin-top:20px;text-align:center"><span onclick="window.location.href=\'/\'" style="color:#4770db;font-weight:600;cursor:pointer">\u2190 Back to Home</span></p>';
 fq.innerHTML=h;document.body.appendChild(fq);}
-
 function normalizeHiddenWixH1(){if(isHome)return;try{var hs=document.querySelectorAll('h1');for(var i=0;i<hs.length;i++){var h=hs[i];if(h.closest('[id^="pp-"],.pp-cf,.pp-lt-overlay'))continue;var d=document.createElement('div');for(var j=0;j<h.attributes.length;j++)d.setAttribute(h.attributes[j].name,h.attributes[j].value);while(h.firstChild)d.appendChild(h.firstChild);h.parentNode.replaceChild(d,h);}}catch(e){}}
 function fixDeadLinks(){try{var links=document.querySelectorAll('a[href="/product-page/retatrutide-10mg"]');for(var i=0;i<links.length;i++)links[i].setAttribute('href','/product-page/rt3-10mg');}catch(e){}}
 function initAll(){if(isContact)initContact();if(isAbout)initAbout();if(isServices)initServices();if(isLabTesting)initLabTesting();if(isCart)initCartPage();if(isBlog)initBlog();if(isTerms)initTerms();if(isFAQ)initFAQ();if(isDisclaimer)initDisclaimer();if(isResearch)initResearch();if(isHome)initModal();injectFooter();normalizeHiddenWixH1();fixDeadLinks();}
@@ -1559,255 +1398,179 @@ ppShellAttempts++;initAll();
 if(ppShellAttempts>=12)clearInterval(ppShellTimer);
 },250);
 })();
-
-/* v5 1776382014 */
-/* v6 1776394825 */
-/* v7 1776406440 */
-
-/* v8 1776417422 — URL-var fix to restore visibility */
-/* v8-styling 1776418572 — black membership block, no box around $99, MOST POPULAR inline */
-/* v9-black-letters 1776419349 */
-/* v10-banner-restored 1776419729 */
-/* v11-fresh-product-grid 1776420109 — P array regenerated from live Wix API */
-/* v12-promo-stack 1776421788 — promo code + apply stacked, full-width */
-
-/* v13-fix-join-404 1776421822 — /join → /contact?membership= */
-
-/* v14-join-modal 1776422087 — mock membership flow with code gen */
-
-/* v15-mobile-go-shop-fix 1776423068 */
-
-/* v16-payment-options 1776423124 */
-
-/* v18-disclaimer-compound 1776431101 */
-
-/* v19-starter-kit 1776513121 — Research Starter Kit $20 added to P array + home hero card */
-
-/* v20-kit-hero-img 1776513329 */
-
-/* v21-kit-final 1776515841 — branded kit img + pinned first in grid */
-
-/* v22-kit-in-categories 1776515996 */
-
-/* v23-architect-image 1776517700 — using Architect's actual branded photo */
-
-/* v24-remove-kit-hero 1776517958 — keeping only grid card */
-
-/* v25-banner-uncropped 1776858005 */
 ;(function(){try{if(!/[?&]order=confirmed/.test(location.search))return;function show(){if(document.getElementById('pp-thx'))return;var o=document.createElement('div');o.id='pp-thx';o.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(10,15,40,.94);display:flex;align-items:center;justify-content:center;font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;';o.innerHTML='<div style="max-width:420px;text-align:center;color:#fff;background:#0e1b4d;border:1px solid #2a3a7a;border-radius:18px;padding:36px 28px;box-shadow:0 20px 60px rgba(0,0,0,.5)"><div style="font-size:54px;line-height:1;margin-bottom:14px">&#8505;</div><div style="font-size:23px;font-weight:700;margin-bottom:10px">Payment and order status</div><div style="font-size:15px;opacity:.85;line-height:1.5;margin-bottom:22px">Check your payment provider receipt for payment status. Contact Precision Labs if you need help confirming your order.</div><a href="https://www.precisionusalabs.com/" style="display:inline-block;background:#c9a24a;color:#0e1b4d;font-weight:700;text-decoration:none;padding:12px 26px;border-radius:10px">Continue</a></div>';document.body.appendChild(o);}if(document.body)show();else document.addEventListener('DOMContentLoaded',show);}catch(e){}})();
 ;(function(){try{if(!/[?&]order=confirmed/.test(location.search))return;var raw=localStorage.getItem('pp_pending_square_order')||localStorage.getItem('pp_last_order');if(!raw)return;var o=JSON.parse(raw);if(!o||!o.orderId)return;var done='pp_purchase_sent_'+o.orderId;if(localStorage.getItem(done))return;o.vid=o.vid||(localStorage.getItem('pp_vid')||'');o.total=Number(o.total||o.orderTotal||0);o.source='square_redirect_confirmed';var n=0;function report(){if(typeof window.ppResolveApi==='function'){window.ppResolveApi().then(function(api){return fetch(api+'/api/record-purchase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});}).catch(function(){});return;}if(++n<12)setTimeout(report,500);}report();fetch('https://bennies-mac-mini-1.tail121a00.ts.net/analytics/api/purchase',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(function(){});try{if(window.fbq)fbq('track','Purchase',{value:o.total,currency:'USD'});}catch(e){}localStorage.setItem(done,'1');localStorage.removeItem('pp_pending_square_order');}catch(e){}})();
 ;(function(){try{var m=location.search.match(/[?&]promo=([A-Za-z0-9]+)/);if(!m)return;var c=m[1].toUpperCase();function go(){try{if(window.ppAffiliate&&ppAffiliate.codes[c]){ppAffiliate.apply(c);if(window.ppCartRefresh)ppCartRefresh();try{var _v=localStorage.getItem('pp_vid')||'';var _src=new URLSearchParams(location.search).get('src')||'';fetch('https://bennies-mac-mini-1.tail121a00.ts.net/analytics/api/promo-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'promo_visit',code:c,source:_src,referrer:document.referrer,vid:_v,ts:Date.now()})}).catch(function(){});}catch(e){}try{var _sh=document.getElementById('pp-shop');if(_sh)_sh.scrollIntoView({behavior:'smooth'});}catch(e){}try{var _t=document.createElement('div');_t.textContent=(ppAffiliate.codes[c].label||c)+' applied ✓';_t.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0e1b4d;color:#fff;padding:12px 22px;border-radius:30px;font:600 14px system-ui,sans-serif;z-index:200000;box-shadow:0 6px 24px rgba(0,0,0,.3)';document.body.appendChild(_t);setTimeout(function(){_t.style.transition='opacity .5s';_t.style.opacity='0';setTimeout(function(){_t.remove();},500);},3500);}catch(e){}}}catch(e){}}var _done=false;function _go2(){if(_done)return;if(window.ppAffiliate&&ppAffiliate.codes[c]){_done=true;go();}}function poll(n){_go2();if(_done||n<=0)return;setTimeout(function(){poll(n-1);},400);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){poll(30);});else poll(30);}catch(e){}})();
-/* v26-rebrand-heading-fix 1778000000 — rewrite legacy brand names in headings + title to "Precision Labs" */
-;(function(){try{function fix(str){return String(str||'').replace(/Precision\s+Peptidez/gi,'Precision Labs').replace(/Pure\s*Fusion\s*Peptides/gi,'Precision Labs').replace(/info@pure-?fusionpeptides\.com/gi,'info@precisionusalabs.com').replace(/(?:www\.)?pure-?fusionpeptides\.com/gi,'www.precisionusalabs.com').replace(/Peptidez/gi,'Labs').replace(/(?:\+1[\s.-]*)?(?:\(702\)|702)[\s.-]+994[\s.-]+8002/g,'(725) 339-6023');}function hasLegacy(str){return /Peptidez|Pure\s*Fusion\s*Peptides|pure-?fusionpeptides\.com|(?:\(702\)|702)[\s.-]+994[\s.-]+8002/i.test(String(str||''));}function rewriteHeadings(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);var n;while(n=w.nextNode()){var p=n.parentElement;if(p&&(p.tagName==='STYLE'||(p.tagName==='SCRIPT'&&!/ld\+json/i.test(p.type||''))))continue;if(hasLegacy(n.nodeValue))n.nodeValue=fix(n.nodeValue);}}catch(e){}try{if(hasLegacy(document.title))document.title=fix(document.title);}catch(e){}try{var ms=document.querySelectorAll('meta[content]');for(var k=0;k<ms.length;k++){var c=ms[k].getAttribute('content');if(hasLegacy(c))ms[k].setAttribute('content',fix(c));}}catch(e){}try{var as=document.querySelectorAll('a[href]');for(var q=0;q<as.length;q++){var hh=as[q].getAttribute('href')||'';if(hh==='/about'||hh==='/about/')as[q].setAttribute('href','/about-us');else if(hh==='/shop'||hh==='/shop/'||hh==='/store'||hh==='/store/')as[q].setAttribute('href','/#pp-shop');else if(hasLegacy(hh))as[q].setAttribute('href',fix(hh));}}catch(e){}}function run(){rewriteHeadings();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();var tries=0;var iv=setInterval(function(){tries++;rewriteHeadings();if(tries>=10)clearInterval(iv);},700);try{var mo=new MutationObserver(function(){rewriteHeadings();});mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){try{mo.disconnect();}catch(e){}},9000);}catch(e){}}catch(e){}})();
-
+;(function(){try{function fix(str){return String(str||'').replace(/Precision\s+Peptidez/gi,'Precision Labs').replace(/Pure\s*Fusion\s*Peptides/gi,'Precision Labs').replace(/info@pure-?fusionpeptides\.com/gi,'info@precisionusalabs.com').replace(/(?:www\.)?pure-?fusionpeptides\.com/gi,'www.precisionusalabs.com').replace(/Peptidez/gi,'Labs').replace(/(?:\+1[\s.-]*)?(?:\(702\)|702)[\s.-]+994[\s.-]+8002/g,'(725) 339-6023');}function hasLegacy(str){return/Peptidez|Pure\s*Fusion\s*Peptides|pure-?fusionpeptides\.com|(?:\(702\)|702)[\s.-]+994[\s.-]+8002/i.test(String(str||''));}function rewriteHeadings(){try{var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);var n;while(n=w.nextNode()){var p=n.parentElement;if(p&&(p.tagName==='STYLE'||(p.tagName==='SCRIPT'&&!/ld\+json/i.test(p.type||''))))continue;if(hasLegacy(n.nodeValue))n.nodeValue=fix(n.nodeValue);}}catch(e){}try{if(hasLegacy(document.title))document.title=fix(document.title);}catch(e){}try{var ms=document.querySelectorAll('meta[content]');for(var k=0;k<ms.length;k++){var c=ms[k].getAttribute('content');if(hasLegacy(c))ms[k].setAttribute('content',fix(c));}}catch(e){}try{var as=document.querySelectorAll('a[href]');for(var q=0;q<as.length;q++){var hh=as[q].getAttribute('href')||'';if(hh==='/about'||hh==='/about/')as[q].setAttribute('href','/about-us');else if(hh==='/shop'||hh==='/shop/'||hh==='/store'||hh==='/store/')as[q].setAttribute('href','/#pp-shop');else if(hasLegacy(hh))as[q].setAttribute('href',fix(hh));}}catch(e){}}function run(){rewriteHeadings();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();var tries=0;var iv=setInterval(function(){tries++;rewriteHeadings();if(tries>=10)clearInterval(iv);},700);try{var mo=new MutationObserver(function(){rewriteHeadings();});mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){try{mo.disconnect();}catch(e){}},9000);}catch(e){}}catch(e){}})();
 (function(){try{var TXT='Products are offered for research use only. Not for human consumption. No medical or treatment claims are made or implied.';function shopBanner(){try{if(document.getElementById('pp-ruo-shop'))return true;var anchor=document.getElementById('pp-shop')||document.getElementById('pp-grid-title');if(!anchor||!anchor.parentNode)return false;var d=document.createElement('div');d.id='pp-ruo-shop';d.style.cssText='max-width:900px;margin:10px auto 4px;padding:8px 14px;font-family:Questrial,Arial,sans-serif;font-size:11px;line-height:1.5;color:#8a90a6;text-align:center;background:#f4f5fa;border:1px solid #e3e6f0;border-radius:8px';d.textContent=TXT;anchor.parentNode.insertBefore(d,anchor);return true;}catch(e){return false;}}function footerNote(){try{if(document.getElementById('pp-ruo-footer'))return true;var ft=document.getElementById('pp-footer');if(!ft)return false;var d=document.createElement('div');d.id='pp-ruo-footer';d.style.cssText='max-width:900px;margin:14px auto 0;padding-top:12px;border-top:1px solid rgba(255,255,255,0.15);font-family:Questrial,Arial,sans-serif;font-size:11px;line-height:1.5;color:#8f9bc6;text-align:center';d.textContent=TXT;ft.appendChild(d);return true;}catch(e){return false;}}function tick(){var a=shopBanner();var b=footerNote();return a&&b;}function boot(){try{if(tick())return;var n=0;var iv=setInterval(function(){n++;if(tick()||n>=30)clearInterval(iv);},700);}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();}catch(e){}})();
-
-/* v27-perpage-seo — unique title + meta description per inner page + Organization/Breadcrumb schema (Googlebot renders JS) */
 ;(function(){try{
-  var P=(location.pathname||'/').replace(/\/+$/,'').toLowerCase()||'/';
-  var SEO={
-    '/services':{t:'Research Product Services | Precision Labs',d:'Explore Precision Labs research-use product support, documentation, lab-testing standards, and customer guidance.'},
-    '/research-use':{t:'Research Use Only Policy | Precision Labs',d:'Learn what research-use-only means, how Precision Labs positions products, and why compliance-safe education matters.'},
-    '/lab-testing':{t:'Lab Testing & COAs | Precision Labs',d:'Review lab-testing standards, documentation practices, and quality transparency for Precision Labs products.'},
-    '/about-us':{d:'Precision Labs focuses on research-use transparency, product documentation, lab-testing standards, and professional customer support.'},
-    '/contact':{d:'Contact Precision Labs for research-use product questions, documentation support, and customer service.'},
-    '/blog':{d:'Read Precision Labs research-use education, lab-testing guidance, product documentation tips, and compliance-safe research product information.'},
-    '/terms':{d:'Review Precision Labs terms of service for research-use product access, website use, purchases, and customer responsibilities.'},
-    '/privacy-policy':{d:'Read how Precision Labs handles customer information, privacy, website data, and communication preferences.'},
-    '/disclaimer':{d:'Review Precision Labs research-use disclaimers, product limitations, and compliance-safe website information.'},
-    '/book-online':{d:'Book a Precision Labs consultation or support session for research-use product guidance and documentation questions.'}
-  };
-  function setMeta(name,val,prop){try{var sel=prop?'meta[property="'+name+'"]':'meta[name="'+name+'"]';var m=document.querySelector(sel);if(!m){m=document.createElement('meta');m.setAttribute(prop?'property':'name',name);document.head.appendChild(m);}m.setAttribute('content',val);}catch(e){}}
-  function applySEO(){return;/* 2026-12-22: disabled — keep Wix page SEO */}if(false){var e=SEO[P];if(!e)return;if(e.t){document.title=e.t;setMeta('og:title',e.t,true);setMeta('twitter:title',e.t,true);}if(e.d){setMeta('description',e.d);setMeta('og:description',e.d,true);setMeta('twitter:description',e.d,true);}}
-  function blogH1(){if(P!=='/blog')return;try{var hs=document.querySelectorAll('h1,h2,[role="heading"]');for(var i=0;i<hs.length;i++){var tx=(hs[i].textContent||'').trim();if(/^welcome$/i.test(tx)){var wn=document.createTreeWalker(hs[i],NodeFilter.SHOW_TEXT,null,false);var nn;while(nn=wn.nextNode()){if(/welcome/i.test(nn.nodeValue))nn.nodeValue=nn.nodeValue.replace(/welcome/i,'Precision Labs Research Education');}}}}catch(e){}try{var blocks=document.querySelectorAll('section,div');for(var j=0;j<blocks.length;j++){var txt=(blocks[j].textContent||'').replace(/\s+/g,' ').trim();if(txt==='WELCOME'||txt.indexOf('Welcome visitors to your site with a short, engaging introduction.')!==-1){if(txt.length<1000){blocks[j].style.display='none';blocks[j].setAttribute('aria-hidden','true');}}}}catch(e){}}
-  function schema(){try{if(!document.getElementById('pp-org-schema')){var org={"@context":"https://schema.org","@type":["Organization","LocalBusiness"],"name":"Precision Labs","url":"https://www.precisionusalabs.com","logo":"https://www.precisionusalabs.com/favicon.ico","telephone":"+17253396023","email":"info@precisionusalabs.com","address":{"@type":"PostalAddress","streetAddress":"3200 S Las Vegas Blvd","addressLocality":"Las Vegas","addressRegion":"NV","postalCode":"89109","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+17253396023","url":"https://www.precisionusalabs.com/contact"},"sameAs":["https://www.instagram.com/precisionusalabs","https://www.tiktok.com/@precisionusalabs","https://www.linkedin.com/company/precisionusalabs/"]};var s=document.createElement('script');s.type='application/ld+json';s.id='pp-org-schema';s.textContent=JSON.stringify(org);document.head.appendChild(s);}if(P!=='/'&&!document.getElementById('pp-bc-schema')){var nm=(document.title||'').split('|')[0].split(' - ')[0].trim()||P.replace(/\//g,'');var bc={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.precisionusalabs.com/"},{"@type":"ListItem","position":2,"name":nm,"item":"https://www.precisionusalabs.com"+P}]};var s2=document.createElement('script');s2.type='application/ld+json';s2.id='pp-bc-schema';s2.textContent=JSON.stringify(bc);document.head.appendChild(s2);}}catch(e){}}
-  function run(){applySEO();blogH1();schema();}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-  var n=0;var iv=setInterval(function(){n++;run();if(n>=12)clearInterval(iv);},500);
+var P=(location.pathname||'/').replace(/\/+$/,'').toLowerCase()||'/';
+var SEO={
+'/services':{t:'Research Product Services | Precision Labs',d:'Explore Precision Labs research-use product support, documentation, lab-testing standards, and customer guidance.'},
+'/research-use':{t:'Research Use Only Policy | Precision Labs',d:'Learn what research-use-only means, how Precision Labs positions products, and why compliance-safe education matters.'},
+'/lab-testing':{t:'Lab Testing & COAs | Precision Labs',d:'Review lab-testing standards, documentation practices, and quality transparency for Precision Labs products.'},
+'/about-us':{d:'Precision Labs focuses on research-use transparency, product documentation, lab-testing standards, and professional customer support.'},
+'/contact':{d:'Contact Precision Labs for research-use product questions, documentation support, and customer service.'},
+'/blog':{d:'Read Precision Labs research-use education, lab-testing guidance, product documentation tips, and compliance-safe research product information.'},
+'/terms':{d:'Review Precision Labs terms of service for research-use product access, website use, purchases, and customer responsibilities.'},
+'/privacy-policy':{d:'Read how Precision Labs handles customer information, privacy, website data, and communication preferences.'},
+'/disclaimer':{d:'Review Precision Labs research-use disclaimers, product limitations, and compliance-safe website information.'},
+'/book-online':{d:'Book a Precision Labs consultation or support session for research-use product guidance and documentation questions.'}
+};
+function setMeta(name,val,prop){try{var sel=prop?'meta[property="'+name+'"]':'meta[name="'+name+'"]';var m=document.querySelector(sel);if(!m){m=document.createElement('meta');m.setAttribute(prop?'property':'name',name);document.head.appendChild(m);}m.setAttribute('content',val);}catch(e){}}
+function applySEO(){return;}if(false){var e=SEO[P];if(!e)return;if(e.t){document.title=e.t;setMeta('og:title',e.t,true);setMeta('twitter:title',e.t,true);}if(e.d){setMeta('description',e.d);setMeta('og:description',e.d,true);setMeta('twitter:description',e.d,true);}}
+function blogH1(){if(P!=='/blog')return;try{var hs=document.querySelectorAll('h1,h2,[role="heading"]');for(var i=0;i<hs.length;i++){var tx=(hs[i].textContent||'').trim();if(/^welcome$/i.test(tx)){var wn=document.createTreeWalker(hs[i],NodeFilter.SHOW_TEXT,null,false);var nn;while(nn=wn.nextNode()){if(/welcome/i.test(nn.nodeValue))nn.nodeValue=nn.nodeValue.replace(/welcome/i,'Precision Labs Research Education');}}}}catch(e){}try{var blocks=document.querySelectorAll('section,div');for(var j=0;j<blocks.length;j++){var txt=(blocks[j].textContent||'').replace(/\s+/g,' ').trim();if(txt==='WELCOME'||txt.indexOf('Welcome visitors to your site with a short, engaging introduction.')!==-1){if(txt.length<1000){blocks[j].style.display='none';blocks[j].setAttribute('aria-hidden','true');}}}}catch(e){}}
+function schema(){try{if(!document.getElementById('pp-org-schema')){var org={"@context":"https://schema.org","@type":["Organization","LocalBusiness"],"name":"Precision Labs","url":"https://www.precisionusalabs.com","logo":"https://www.precisionusalabs.com/favicon.ico","telephone":"+17253396023","email":"info@precisionusalabs.com","address":{"@type":"PostalAddress","streetAddress":"3200 S Las Vegas Blvd","addressLocality":"Las Vegas","addressRegion":"NV","postalCode":"89109","addressCountry":"US"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+17253396023","url":"https://www.precisionusalabs.com/contact"},"sameAs":["https://www.instagram.com/precisionusalabs","https://www.tiktok.com/@precisionusalabs","https://www.linkedin.com/company/precisionusalabs/"]};var s=document.createElement('script');s.type='application/ld+json';s.id='pp-org-schema';s.textContent=JSON.stringify(org);document.head.appendChild(s);}if(P!=='/'&&!document.getElementById('pp-bc-schema')){var nm=(document.title||'').split('|')[0].split(' - ')[0].trim()||P.replace(/\//g,'');var bc={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.precisionusalabs.com/"},{"@type":"ListItem","position":2,"name":nm,"item":"https://www.precisionusalabs.com"+P}]};var s2=document.createElement('script');s2.type='application/ld+json';s2.id='pp-bc-schema';s2.textContent=JSON.stringify(bc);document.head.appendChild(s2);}}catch(e){}}
+function run(){applySEO();blogH1();schema();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+var n=0;var iv=setInterval(function(){n++;run();if(n>=12)clearInterval(iv);},500);
 }catch(e){}})();
-
-/* v28-seo-finish — H1 inject on bare pages, product-page/shop meta desc, canonical dedup, mailto rebrand */
 ;(function(){try{
-  var P=(location.pathname||'/').replace(/\/+$/,'').toLowerCase()||'/';
-  function setMeta(name,val,prop){try{var sel=prop?'meta[property="'+name+'"]':'meta[name="'+name+'"]';var m=document.querySelector(sel);if(!m){m=document.createElement('meta');m.setAttribute(prop?'property':'name',name);document.head.appendChild(m);}m.setAttribute('content',val);}catch(e){}}
-  function setCanon(href){try{var l=document.querySelector('link[rel="canonical"]');if(!l){l=document.createElement('link');l.setAttribute('rel','canonical');document.head.appendChild(l);}l.setAttribute('href',href);}catch(e){}}
-  var EXTRA={'/shop':'Shop research materials at Precision Labs — BPC-157, TB-500, Semaglutide, Retatrutide and additional catalog products. Veteran-owned. Review applicable lot documentation.','/product-page':'Research material from Precision Labs. Review the applicable product and lot documentation before ordering. Veteran-owned, research use only.'};
-  function metaFix(){try{if(false&&EXTRA[P]){setMeta('description',EXTRA[P]);setMeta('og:description',EXTRA[P],true);setMeta('twitter:description',EXTRA[P],true);}if(P==='/shop'){setCanon('https://www.precisionusalabs.com/');}}catch(e){}}
-  var H1MAP={'/':'Premium Research Products — Veteran-Owned','/shop':'Shop Research Products','/contact':'Contact Precision Labs','/research-use':'Research Use Only Policy','/lab-testing':'Lab Testing and COA Documentation','/about-us':'About Precision Labs','/services':'Research Product Services','/blog':'Precision Labs Research Education'};
-  function h1Fix(){try{if(!H1MAP[P])return;if(document.querySelector('h1'))return;if(document.getElementById('pp-seo-h1'))return;var anchor=document.getElementById('pp-shop')||document.querySelector('.pp-hero')||document.querySelector('main')||document.body;if(!anchor)return;var h=document.createElement('h1');h.id='pp-seo-h1';h.textContent=H1MAP[P];h.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';(anchor.parentNode||document.body).insertBefore(h,anchor);}catch(e){}}
-  function mailFix(){try{var as=document.querySelectorAll('a[href^="mailto:"]');for(var i=0;i<as.length;i++){var hh=as[i].getAttribute('href')||'';if(/pure-?fusion|vegasblackcard/i.test(hh)){as[i].setAttribute('href','mailto:info@precisionusalabs.com');if(/pure-?fusion|vegasblackcard/i.test(as[i].textContent||''))as[i].textContent='info@precisionusalabs.com';}}}catch(e){}}
-  function socialFix(){try{var map=[[/facebook\.com\/wix/i,'https://www.facebook.com/profile.php?id=61573412866021'],[/twitter\.com\/wix|x\.com\/wix/i,'https://www.precisionusalabs.com/'],[/linkedin\.com\/company\/wix-com|linkedin\.com\/company\/precisionpeptidez/i,'https://www.linkedin.com/company/precisionusalabs/'],[/instagram\.com\/wix|instagram\.com\/precisionpeptidez/i,'https://www.instagram.com/precisionusalabs']];var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var href=as[i].getAttribute('href')||'';for(var j=0;j<map.length;j++){if(map[j][0].test(href)){as[i].setAttribute('href',map[j][1]);as[i].setAttribute('rel','noopener');}}}}catch(e){}}
-  function run(){metaFix();h1Fix();mailFix();socialFix();}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-  var n=0;var iv=setInterval(function(){n++;run();if(n>=12)clearInterval(iv);},500);
+var P=(location.pathname||'/').replace(/\/+$/,'').toLowerCase()||'/';
+function setMeta(name,val,prop){try{var sel=prop?'meta[property="'+name+'"]':'meta[name="'+name+'"]';var m=document.querySelector(sel);if(!m){m=document.createElement('meta');m.setAttribute(prop?'property':'name',name);document.head.appendChild(m);}m.setAttribute('content',val);}catch(e){}}
+function setCanon(href){try{var l=document.querySelector('link[rel="canonical"]');if(!l){l=document.createElement('link');l.setAttribute('rel','canonical');document.head.appendChild(l);}l.setAttribute('href',href);}catch(e){}}
+var EXTRA={'/shop':'Shop research materials at Precision Labs — BPC-157, TB-500, Semaglutide, Retatrutide and additional catalog products. Veteran-owned. Review applicable lot documentation.','/product-page':'Research material from Precision Labs. Review the applicable product and lot documentation before ordering. Veteran-owned, research use only.'};
+function metaFix(){try{if(false&&EXTRA[P]){setMeta('description',EXTRA[P]);setMeta('og:description',EXTRA[P],true);setMeta('twitter:description',EXTRA[P],true);}if(P==='/shop'){setCanon('https://www.precisionusalabs.com/');}}catch(e){}}
+var H1MAP={'/':'Premium Research Products — Veteran-Owned','/shop':'Shop Research Products','/contact':'Contact Precision Labs','/research-use':'Research Use Only Policy','/lab-testing':'Lab Testing and COA Documentation','/about-us':'About Precision Labs','/services':'Research Product Services','/blog':'Precision Labs Research Education'};
+function h1Fix(){try{if(!H1MAP[P])return;if(document.querySelector('h1'))return;if(document.getElementById('pp-seo-h1'))return;var anchor=document.getElementById('pp-shop')||document.querySelector('.pp-hero')||document.querySelector('main')||document.body;if(!anchor)return;var h=document.createElement('h1');h.id='pp-seo-h1';h.textContent=H1MAP[P];h.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';(anchor.parentNode||document.body).insertBefore(h,anchor);}catch(e){}}
+function mailFix(){try{var as=document.querySelectorAll('a[href^="mailto:"]');for(var i=0;i<as.length;i++){var hh=as[i].getAttribute('href')||'';if(/pure-?fusion|vegasblackcard/i.test(hh)){as[i].setAttribute('href','mailto:info@precisionusalabs.com');if(/pure-?fusion|vegasblackcard/i.test(as[i].textContent||''))as[i].textContent='info@precisionusalabs.com';}}}catch(e){}}
+function socialFix(){try{var map=[[/facebook\.com\/wix/i,'https://www.facebook.com/profile.php?id=61573412866021'],[/twitter\.com\/wix|x\.com\/wix/i,'https://www.precisionusalabs.com/'],[/linkedin\.com\/company\/wix-com|linkedin\.com\/company\/precisionpeptidez/i,'https://www.linkedin.com/company/precisionusalabs/'],[/instagram\.com\/wix|instagram\.com\/precisionpeptidez/i,'https://www.instagram.com/precisionusalabs']];var as=document.querySelectorAll('a[href]');for(var i=0;i<as.length;i++){var href=as[i].getAttribute('href')||'';for(var j=0;j<map.length;j++){if(map[j][0].test(href)){as[i].setAttribute('href',map[j][1]);as[i].setAttribute('rel','noopener');}}}}catch(e){}}
+function run(){metaFix();h1Fix();mailFix();socialFix();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+var n=0;var iv=setInterval(function(){n++;run();if(n>=12)clearInterval(iv);},500);
 }catch(e){}})();
-
-/* ==== Pay by Bank (ACH) via Moov — appended 2026-07-15T08:46:40Z ==== */
-/* Precision Labs — "Pay by Bank (ACH)" checkout.
- * Integrates with the existing combined-pp.js checkout: reuses the pp-ship-* fields
- * for customer info, collects routing + account number, posts to the Moov backend.
- * Append to combined-pp.js (or load after it). Wire a button:
- *   <div id="pp-ach-btn" onclick="ppAchCheckout(GRANDTOTAL)">Pay by Bank (ACH) — 3% off</div>
- * and enable it in ppTogglePay alongside the other methods.
- *
- * Set PAY_API to the PERSISTENT tunnel URL of moov-server.js once it's hosted.
- */
-(function () {
-  // Stable public resolver → current Moov backend tunnel URL (no secrets; URL only).
-  // Repo: vegasblackcard/pp-pay. Both endpoints serve CORS: *.
-  // Primary: api.github.com contents (fresh, max-age=60, 60/hr per visitor IP).
-  // Fallback: raw.githubusercontent (unlimited, but ~5min CDN cache).
-  var RESOLVER_API = 'https://api.github.com/repos/vegasblackcard/pp-pay/contents/pp-pay-endpoint.json';
-  var RESOLVER_RAW = 'https://raw.githubusercontent.com/vegasblackcard/pp-pay/main/pp-pay-endpoint.json';
-  var _apiPromise = null;
-  function parseEndpoint(j) {
-    if (!j || !j.api || /REPLACE/.test(j.api)) throw new Error('no endpoint');
-    return j.api.replace(/\/+$/, '');
-  }
-  function resolveApi() {
-    if (_apiPromise) return _apiPromise;
-    _apiPromise = fetch(RESOLVER_API + '?t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('api ' + r.status); return r.json(); })
-      .then(parseEndpoint)
-      .catch(function () {
-        return fetch(RESOLVER_RAW + '?t=' + Date.now(), { cache: 'no-store' })
-          .then(function (r) { return r.json(); })
-          .then(parseEndpoint);
-      });
-    _apiPromise.catch(function () { _apiPromise = null; });
-    return _apiPromise;
-  }
-  window.ppResolveApi = resolveApi;
-
-  function val(id) { var e = document.getElementById(id); return e ? (e.value || '').trim() : ''; }
-
-  window.ppAchCheckout = function (amt) {
-    // require shipping info first (same gate as other methods)
-    var need = ['pp-ship-name', 'pp-ship-email', 'pp-ship-phone', 'pp-ship-addr', 'pp-ship-city', 'pp-ship-state', 'pp-ship-zip'];
-    for (var i = 0; i < need.length; i++) { if (!val(need[i])) { alert('Please fill in all shipping fields first.'); return; } }
-    if (!document.getElementById('pp-agree') || !document.getElementById('pp-agree').checked) { alert('Please agree to the terms first.'); return; }
-
-    var o = document.createElement('div');
-    o.id = 'pp-ach-overlay';
-    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-    o.innerHTML =
-      '<div style="background:#fff;border-radius:16px;padding:24px;max-width:380px;width:100%;box-sizing:border-box">' +
-      '<h2 style="color:#0e1b4d;margin:0 0 4px;font-size:20px">Pay by Bank</h2>' +
-      '<p style="color:#2e7d32;font-weight:700;font-size:13px;margin:0 0 14px">3% off — lowest fees, direct from your bank</p>' +
-      '<input id="pp-ach-holder" placeholder="Name on Account" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 10px">' +
-      '<input id="pp-ach-routing" inputmode="numeric" maxlength="9" placeholder="Routing Number (9 digits)" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 10px">' +
-      '<input id="pp-ach-account" inputmode="numeric" placeholder="Account Number" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 10px">' +
-      '<select id="pp-ach-type" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 14px"><option value="checking">Checking</option><option value="savings">Savings</option></select>' +
-      '<button id="pp-ach-pay" style="width:100%;padding:14px;background:#0e1b4d;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:700;cursor:pointer">Pay $' + amt.toFixed(2) + '</button>' +
-      '<div id="pp-ach-status" style="font-size:12px;color:#666;text-align:center;margin:10px 0 0;min-height:16px"></div>' +
-      '<div onclick="document.getElementById(\'pp-ach-overlay\').remove()" style="color:#888;font-size:13px;text-align:center;cursor:pointer;margin:10px 0 0">Cancel</div>' +
-      '</div>';
-    document.body.appendChild(o);
-    o.addEventListener('click', function (e) { if (e.target === o) o.remove(); });
-
-    document.getElementById('pp-ach-pay').onclick = function () {
-      var routing = val('pp-ach-routing'), account = val('pp-ach-account');
-      var status = document.getElementById('pp-ach-status');
-      if (!/^\d{9}$/.test(routing)) { status.textContent = 'Routing number must be 9 digits.'; return; }
-      if (!/^\d{4,17}$/.test(account)) { status.textContent = 'Enter a valid account number.'; return; }
-      var btn = this; btn.disabled = true; btn.textContent = 'Processing…'; status.style.color = '#666'; status.textContent = 'Contacting your bank…';
-
-      var nameParts = val('pp-ship-name').split(' ');
-      var cartRaw = ppCart.get(), cart = [];
-      for (var sku in cartRaw) { if (Object.prototype.hasOwnProperty.call(cartRaw, sku)) cart.push({ sku: sku, quantity: cartRaw[sku] }); }
-      var shippingOption = (window.ppShipping && ppShipping.selected) || 'standard';
-      var randomBytes = new Uint8Array(24);
-      window.crypto.getRandomValues(randomBytes);
-      var requestId = Array.prototype.map.call(randomBytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-      resolveApi().then(function (PAY_API) {
-      return fetch(PAY_API + '/api/moov/ach-transfer', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requestId: requestId,
-          cart: cart,
-          shippingOption: shippingOption,
-          customer: {
-            firstName: nameParts[0] || '', lastName: nameParts.slice(1).join(' ') || '',
-            email: val('pp-ship-email'), phone: val('pp-ship-phone'),
-            orderId: 'PP-' + Date.now().toString(36).toUpperCase(),
-            address: val('pp-ship-addr'), city: val('pp-ship-city'),
-            state: val('pp-ship-state'), postalCode: val('pp-ship-zip'),
-          },
-          bank: {
-            holderName: val('pp-ach-holder') || val('pp-ship-name'),
-            routingNumber: routing, accountNumber: account,
-            bankAccountType: val('pp-ach-type') || 'checking',
-          },
-        }),
-      })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-        .then(function (res) {
-          if (res.ok && res.d.transferID) {
-            status.style.color = '#2e7d32';
-            status.innerHTML = '✅ Payment submitted! Order confirmed.';
-            if (window.ppNotifyOrder) window.ppNotifyOrder('ACH (Bank) — ' + res.d.status, amt);
-            if (window.ppCart && window.ppCart.clear) try { window.ppCart.clear(); } catch (e) {}
-            btn.textContent = 'Done';
-            setTimeout(function () { o.remove(); window.location.href = '/?order=confirmed'; }, 1800);
-          } else {
-            status.style.color = '#c62828';
-            status.textContent = (res.d && (res.d.detail || res.d.error)) || 'Payment failed. Try another method.';
-            btn.disabled = false; btn.textContent = 'Pay $' + amt.toFixed(2);
-          }
-        })
-        .catch(function () {
-          status.style.color = '#c62828';
-          status.textContent = 'Connection error. Try again or use another method.';
-          btn.disabled = false; btn.textContent = 'Pay $' + amt.toFixed(2);
-        });
-      }).catch(function () {
-        status.style.color = '#c62828';
-        status.textContent = 'Payment service offline. Please use another method.';
-        btn.disabled = false; btn.textContent = 'Pay $' + amt.toFixed(2);
-      });
-    };
-  };
+(function(){
+var RESOLVER_API='https://api.github.com/repos/vegasblackcard/pp-pay/contents/pp-pay-endpoint.json';
+var RESOLVER_RAW='https://raw.githubusercontent.com/vegasblackcard/pp-pay/main/pp-pay-endpoint.json';
+var _apiPromise=null;
+function parseEndpoint(j){
+if(!j||!j.api||/REPLACE/.test(j.api))throw new Error('no endpoint');
+return j.api.replace(/\/+$/,'');
+}
+function resolveApi(){
+if(_apiPromise)return _apiPromise;
+_apiPromise=fetch(RESOLVER_API+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'})
+.then(function(r){if(!r.ok)throw new Error('api '+r.status);return r.json();})
+.then(parseEndpoint)
+.catch(function(){
+return fetch(RESOLVER_RAW+'?t='+Date.now(),{cache:'no-store'})
+.then(function(r){return r.json();})
+.then(parseEndpoint);
+});
+_apiPromise.catch(function(){_apiPromise=null;});
+return _apiPromise;
+}
+window.ppResolveApi=resolveApi;
+function val(id){var e=document.getElementById(id);return e?(e.value||'').trim():'';}
+window.ppAchCheckout=function(amt){
+var need=['pp-ship-name','pp-ship-email','pp-ship-phone','pp-ship-addr','pp-ship-city','pp-ship-state','pp-ship-zip'];
+for(var i=0;i<need.length;i++){if(!val(need[i])){alert('Please fill in all shipping fields first.');return;}}
+if(!document.getElementById('pp-agree')||!document.getElementById('pp-agree').checked){alert('Please agree to the terms first.');return;}
+var o=document.createElement('div');
+o.id='pp-ach-overlay';
+o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+o.innerHTML=
+'<div style="background:#fff;border-radius:16px;padding:24px;max-width:380px;width:100%;box-sizing:border-box">'+
+'<h2 style="color:#0e1b4d;margin:0 0 4px;font-size:20px">Pay by Bank</h2>'+
+'<p style="color:#2e7d32;font-weight:700;font-size:13px;margin:0 0 14px">3% off — lowest fees, direct from your bank</p>'+
+'<input id="pp-ach-holder" placeholder="Name on Account" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 10px">'+
+'<input id="pp-ach-routing" inputmode="numeric" maxlength="9" placeholder="Routing Number (9 digits)" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 10px">'+
+'<input id="pp-ach-account" inputmode="numeric" placeholder="Account Number" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 10px">'+
+'<select id="pp-ach-type" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;box-sizing:border-box;margin:0 0 14px"><option value="checking">Checking</option><option value="savings">Savings</option></select>'+
+'<button id="pp-ach-pay" style="width:100%;padding:14px;background:#0e1b4d;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:700;cursor:pointer">Pay $'+amt.toFixed(2)+'</button>'+
+'<div id="pp-ach-status" style="font-size:12px;color:#666;text-align:center;margin:10px 0 0;min-height:16px"></div>'+
+'<div onclick="document.getElementById(\'pp-ach-overlay\').remove()" style="color:#888;font-size:13px;text-align:center;cursor:pointer;margin:10px 0 0">Cancel</div>'+
+'</div>';
+document.body.appendChild(o);
+o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+document.getElementById('pp-ach-pay').onclick=function(){
+var routing=val('pp-ach-routing'),account=val('pp-ach-account');
+var status=document.getElementById('pp-ach-status');
+if(!/^\d{9}$/.test(routing)){status.textContent='Routing number must be 9 digits.';return;}
+if(!/^\d{4,17}$/.test(account)){status.textContent='Enter a valid account number.';return;}
+var btn=this;btn.disabled=true;btn.textContent='Processing…';status.style.color='#666';status.textContent='Contacting your bank…';
+var nameParts=val('pp-ship-name').split(' ');
+var cartRaw=ppCart.get(),cart=[];
+for(var sku in cartRaw){if(Object.prototype.hasOwnProperty.call(cartRaw,sku))cart.push({sku:sku,quantity:cartRaw[sku]});}
+var shippingOption=(window.ppShipping&&ppShipping.selected)||'standard';
+var randomBytes=new Uint8Array(24);
+window.crypto.getRandomValues(randomBytes);
+var requestId=Array.prototype.map.call(randomBytes,function(b){return b.toString(16).padStart(2,'0');}).join('');
+resolveApi().then(function(PAY_API){
+return fetch(PAY_API+'/api/moov/ach-transfer',{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+requestId:requestId,
+cart:cart,
+shippingOption:shippingOption,
+customer:{
+firstName:nameParts[0]||'',lastName:nameParts.slice(1).join(' ')||'',
+email:val('pp-ship-email'),phone:val('pp-ship-phone'),
+orderId:'PP-'+Date.now().toString(36).toUpperCase(),
+address:val('pp-ship-addr'),city:val('pp-ship-city'),
+state:val('pp-ship-state'),postalCode:val('pp-ship-zip'),
+},
+bank:{
+holderName:val('pp-ach-holder')||val('pp-ship-name'),
+routingNumber:routing,accountNumber:account,
+bankAccountType:val('pp-ach-type')||'checking',
+},
+}),
+})
+.then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+.then(function(res){
+if(res.ok&&res.d.transferID){
+status.style.color='#2e7d32';
+status.innerHTML='✅ Payment submitted! Order confirmed.';
+if(window.ppNotifyOrder)window.ppNotifyOrder('ACH (Bank) — '+res.d.status,amt);
+if(window.ppCart&&window.ppCart.clear)try{window.ppCart.clear();}catch(e){}
+btn.textContent='Done';
+setTimeout(function(){o.remove();window.location.href='/?order=confirmed';},1800);
+}else{
+status.style.color='#c62828';
+status.textContent=(res.d&&(res.d.detail||res.d.error))||'Payment failed. Try another method.';
+btn.disabled=false;btn.textContent='Pay $'+amt.toFixed(2);
+}
+})
+.catch(function(){
+status.style.color='#c62828';
+status.textContent='Connection error. Try again or use another method.';
+btn.disabled=false;btn.textContent='Pay $'+amt.toFixed(2);
+});
+}).catch(function(){
+status.style.color='#c62828';
+status.textContent='Payment service offline. Please use another method.';
+btn.disabled=false;btn.textContent='Pay $'+amt.toFixed(2);
+});
+};
+};
 })();
-
-/* MB148: unverified hardcoded testimonials withdrawn; original text retained in rollback backup. */
-
-/* MB148: non-sensitive documentation CTA events; no form or payment actions. */
 ;(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-pp-cta]');if(!a)return;var name=a.getAttribute('data-pp-cta');if(name!=='cta_catalog'&&name!=='cta_coa'&&name!=='cta_product')return;var params={page_path:location.pathname};if(name==='cta_product'){var item=a.getAttribute('data-pp-item');if(item!=='bpc-157-10mg'&&item!=='rt3-10mg')return;params.item_id=item;}var payload=Object.assign({event:name},params);window.dataLayer=window.dataLayer||[];window.dataLayer.push(payload);if(typeof window.gtag==='function')window.gtag('event',name,params);});})();
-
-/* MB148: repair measured product-button contrast and wrap existing trust badges. */
 ;(function(){
-  var product=/^\/product-page\//.test(location.pathname);
-  if(product)document.documentElement.classList.add('pp-product-display');
-  var style=document.createElement('style');style.id='pp-mb148-display';
-  style.textContent='#pp-trust-badges>div{min-width:0!important;flex-wrap:wrap;gap:18px!important}#pp-trust-badges>div>div{flex:0 1 240px;max-width:100%;box-sizing:border-box}html.pp-product-display body,html.pp-product-display #BACKGROUND_GROUP{background-color:#eff0f5!important}html.pp-product-display #BACKGROUND_GROUP .bgImage{display:none!important}html.pp-product-display #BACKGROUND_GROUP [data-testid="colorUnderlay"]{background:#eff0f5!important}html.pp-product-display [data-hook="product-page"]{color:#0e1b4d;background:#fff;border-radius:12px}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]{min-height:44px!important;background:#4770db!important;border-color:#4770db!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"],html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"] *,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"]:focus-visible,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]:focus-visible{outline:3px solid #0e1b4d!important;outline-offset:3px!important}';
-  (document.head||document.documentElement).appendChild(style);
+var product=/^\/product-page\//.test(location.pathname);
+if(product)document.documentElement.classList.add('pp-product-display');
+var style=document.createElement('style');style.id='pp-mb148-display';
+style.textContent='#pp-trust-badges>div{min-width:0!important;flex-wrap:wrap;gap:18px!important}#pp-trust-badges>div>div{flex:0 1 240px;max-width:100%;box-sizing:border-box}html.pp-product-display body,html.pp-product-display #BACKGROUND_GROUP{background-color:#eff0f5!important}html.pp-product-display #BACKGROUND_GROUP .bgImage{display:none!important}html.pp-product-display #BACKGROUND_GROUP [data-testid="colorUnderlay"]{background:#eff0f5!important}html.pp-product-display [data-hook="product-page"]{color:#0e1b4d;background:#fff;border-radius:12px}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]{min-height:44px!important;background:#4770db!important;border-color:#4770db!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"],html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"] *,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"]:focus-visible,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]:focus-visible{outline:3px solid #0e1b4d!important;outline-offset:3px!important}';
+(document.head||document.documentElement).appendChild(style);
 })();
-
-/* MB148: keep the native product footer after expanded content and restore compact catalog navigation. */
 ;(function(){
- if(!/^\/product-page\//.test(location.pathname))return;
- var style=document.createElement('style');style.id='pp-product-layout-repair';
- style.textContent='html.pp-product-display #SITE_HEADER{height:88px!important;min-height:88px!important;background:#fff!important}#pp-product-navigation{position:absolute;top:20px;left:20px;right:80px;z-index:5;display:flex;align-items:center;gap:20px;min-height:44px;font:600 15px Archivo,Arial,sans-serif;color:#0e1b4d}#pp-product-navigation a{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important;text-decoration:none;display:inline-block;padding:10px 0}#pp-product-navigation a:last-child{text-decoration:underline}#pp-product-navigation{pointer-events:none}#pp-product-navigation a{pointer-events:auto}@media(max-width:767px){html.pp-product-display:has([data-hook="wix-app-banner"]) #SITE_HEADER{margin-top:60px!important}#pp-product-navigation{top:0;left:12px;right:132px;gap:0;flex-direction:column;align-items:flex-start;justify-content:center;min-height:88px}#pp-product-navigation a{display:flex;align-items:center;min-height:44px;padding:0;white-space:nowrap}html.pp-product-display #SITE_HEADER #comp-ml7bxo4v{position:absolute!important;top:10px!important;left:auto!important;right:76px!important;margin:0!important;width:44px!important;height:44px!important}html.pp-product-display #SITE_HEADER [data-hook="cart-icon-button"]{display:flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px}html.pp-product-display #SITE_HEADER [data-hook="svg-icon-wrapper"]{width:34px;height:41px;padding-bottom:0!important}}html.pp-product-display [data-hook="product-page"] h1,html.pp-product-display [data-hook="product-page"] p,html.pp-product-display [data-hook="product-page"] label,html.pp-product-display [data-hook="product-page"] [data-hook*="price"]{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important}';
- style.textContent += '@media(min-width:768px) and (max-width:979px){html.pp-product-display,html.pp-product-display body,html.pp-product-display #masterPage,html.pp-product-display #SITE_CONTAINER,html.pp-product-display #site-root,html.pp-product-display #SCROLL_TO_TOP,html.pp-product-display #SITE_HEADER,html.pp-product-display #PAGES_CONTAINER,html.pp-product-display #SITE_PAGES,html.pp-product-display #SITE_FOOTER,html.pp-product-display #comp-mmdfyf4m1{min-width:0!important;width:100%!important;max-width:100%!important}html.pp-product-display [data-mesh-id="comp-mmdfyf4m1inlineContent-gridContainer"]{grid-template-columns:minmax(0,1fr)!important}html.pp-product-display #TPASection_mm7tjpup{width:100%!important;min-width:0!important;margin-left:0!important}html.pp-product-display #SITE_HEADER #comp-ml7bxo4v{position:absolute!important;top:18px!important;left:auto!important;right:20px!important;margin:0!important}html.pp-product-display #SITE_FOOTER [data-mesh-id="SITE_FOOTERinlineContent-gridContainer"]{display:block!important;padding:24px 20px;box-sizing:border-box}html.pp-product-display #SITE_FOOTER [data-mesh-id="SITE_FOOTERinlineContent-gridContainer"]>div{position:static!important;margin:0 0 16px!important;width:100%!important;max-width:100%!important;transform:none!important}html.pp-product-display [data-testid="page-bg"],html.pp-product-display [id^="pageBackground_"],html.pp-product-display [id^="bgLayers_pageBackground_"],html.pp-product-display [id^="bgMedia_pageBackground_"],html.pp-product-display #SITE_FOOTER ._c_gnD{width:100%!important;left:0!important;max-width:100%!important}html.pp-product-display [class*="placement-15-bottomFullWidth"]{max-width:100%!important;box-sizing:border-box!important}}';
- (document.head||document.documentElement).appendChild(style);
- var watchedRoot=null,sizeObserver=null;
- function setup(){
-  var root=document.querySelector('[data-hook="product-page"]'),container=document.getElementById('PAGES_CONTAINER'),header=document.getElementById('SITE_HEADER');
-  if(!root||!container||!header)return false;
-  if(!document.getElementById('pp-product-navigation')){var nav=document.createElement('nav');nav.id='pp-product-navigation';nav.setAttribute('aria-label','Product navigation');nav.innerHTML='<a href="/">Precision USA Labs</a><a href="/?catalog=all#pp-shop">Catalog</a>';header.appendChild(nav);}
-  if(!document.getElementById('pp-native-documentation')){var note=document.createElement('section');note.id='pp-native-documentation';note.setAttribute('aria-labelledby','pp-native-documentation-title');note.style.cssText='margin:20px;padding:18px;background:#eff0f5;border:1px solid #dfe5f3;border-radius:10px;color:#0e1b4d';note.innerHTML='<h2 id="pp-native-documentation-title" style="font-size:20px;margin:0 0 10px">Before you order</h2><p style="font-size:14px;line-height:1.6">Request the lot-specific COA, confirm the lot number, and review storage guidance. For laboratory research use only. Not for human or animal consumption.</p><nav aria-label="Product documentation" style="display:flex;flex-wrap:wrap;gap:12px"><a data-pp-cta="cta_coa" href="/post/how-to-review-lot-specific-coa-research-materials" style="display:inline-block;padding:12px 0;color:#0e1b4d;text-decoration:underline">How to review a COA</a><a href="/lab-testing" style="display:inline-block;padding:12px 0;color:#0e1b4d;text-decoration:underline">Lab testing and documentation</a><a data-pp-cta="cta_catalog" href="/?catalog=all#pp-shop" style="display:inline-block;padding:12px 0;color:#0e1b4d;text-decoration:underline">Back to catalog</a></nav>';root.appendChild(note);}
-  root.querySelectorAll('ul[data-hook="ProductSocialDataHooks.SocialSharing"]').forEach(function(group){group.setAttribute('role','group');group.setAttribute('aria-label','Share this product');group.querySelectorAll('li').forEach(function(item){item.setAttribute('role','presentation');});});
-  function fit(){var h=Math.ceil(root.getBoundingClientRect().bottom-container.getBoundingClientRect().top);if(h>0&&h<30000&&container.style.minHeight!==h+'px')container.style.setProperty('min-height',h+'px','important');}
-  fit();if(root!==watchedRoot){if(sizeObserver)sizeObserver.disconnect();if(window.ResizeObserver){sizeObserver=new ResizeObserver(fit);sizeObserver.observe(root);}watchedRoot=root;}return true;
- }
- var tries=0;setup();var timer=setInterval(function(){setup();if(++tries>=40)clearInterval(timer);},500);window.addEventListener('resize',setup,{passive:true});
+if(!/^\/product-page\//.test(location.pathname))return;
+var style=document.createElement('style');style.id='pp-product-layout-repair';
+style.textContent='html.pp-product-display #SITE_HEADER{height:88px!important;min-height:88px!important;background:#fff!important}#pp-product-navigation{position:absolute;top:20px;left:20px;right:80px;z-index:5;display:flex;align-items:center;gap:20px;min-height:44px;font:600 15px Archivo,Arial,sans-serif;color:#0e1b4d}#pp-product-navigation a{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important;text-decoration:none;display:inline-block;padding:10px 0}#pp-product-navigation a:last-child{text-decoration:underline}#pp-product-navigation{pointer-events:none}#pp-product-navigation a{pointer-events:auto}@media(max-width:767px){html.pp-product-display:has([data-hook="wix-app-banner"]) #SITE_HEADER{margin-top:60px!important}#pp-product-navigation{top:0;left:12px;right:132px;gap:0;flex-direction:column;align-items:flex-start;justify-content:center;min-height:88px}#pp-product-navigation a{display:flex;align-items:center;min-height:44px;padding:0;white-space:nowrap}html.pp-product-display #SITE_HEADER #comp-ml7bxo4v{position:absolute!important;top:10px!important;left:auto!important;right:76px!important;margin:0!important;width:44px!important;height:44px!important}html.pp-product-display #SITE_HEADER [data-hook="cart-icon-button"]{display:flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px}html.pp-product-display #SITE_HEADER [data-hook="svg-icon-wrapper"]{width:34px;height:41px;padding-bottom:0!important}}html.pp-product-display [data-hook="product-page"] h1,html.pp-product-display [data-hook="product-page"] p,html.pp-product-display [data-hook="product-page"] label,html.pp-product-display [data-hook="product-page"] [data-hook*="price"]{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important}';
+style.textContent+='@media(min-width:768px) and (max-width:979px){html.pp-product-display,html.pp-product-display body,html.pp-product-display #masterPage,html.pp-product-display #SITE_CONTAINER,html.pp-product-display #site-root,html.pp-product-display #SCROLL_TO_TOP,html.pp-product-display #SITE_HEADER,html.pp-product-display #PAGES_CONTAINER,html.pp-product-display #SITE_PAGES,html.pp-product-display #SITE_FOOTER,html.pp-product-display #comp-mmdfyf4m1{min-width:0!important;width:100%!important;max-width:100%!important}html.pp-product-display [data-mesh-id="comp-mmdfyf4m1inlineContent-gridContainer"]{grid-template-columns:minmax(0,1fr)!important}html.pp-product-display #TPASection_mm7tjpup{width:100%!important;min-width:0!important;margin-left:0!important}html.pp-product-display #SITE_HEADER #comp-ml7bxo4v{position:absolute!important;top:18px!important;left:auto!important;right:20px!important;margin:0!important}html.pp-product-display #SITE_FOOTER [data-mesh-id="SITE_FOOTERinlineContent-gridContainer"]{display:block!important;padding:24px 20px;box-sizing:border-box}html.pp-product-display #SITE_FOOTER [data-mesh-id="SITE_FOOTERinlineContent-gridContainer"]>div{position:static!important;margin:0 0 16px!important;width:100%!important;max-width:100%!important;transform:none!important}html.pp-product-display [data-testid="page-bg"],html.pp-product-display [id^="pageBackground_"],html.pp-product-display [id^="bgLayers_pageBackground_"],html.pp-product-display [id^="bgMedia_pageBackground_"],html.pp-product-display #SITE_FOOTER ._c_gnD{width:100%!important;left:0!important;max-width:100%!important}html.pp-product-display [class*="placement-15-bottomFullWidth"]{max-width:100%!important;box-sizing:border-box!important}}';
+(document.head||document.documentElement).appendChild(style);
+var watchedRoot=null,sizeObserver=null;
+function setup(){
+var root=document.querySelector('[data-hook="product-page"]'),container=document.getElementById('PAGES_CONTAINER'),header=document.getElementById('SITE_HEADER');
+if(!root||!container||!header)return false;
+if(!document.getElementById('pp-product-navigation')){var nav=document.createElement('nav');nav.id='pp-product-navigation';nav.setAttribute('aria-label','Product navigation');nav.innerHTML='<a href="/">Precision USA Labs</a><a href="/?catalog=all#pp-shop">Catalog</a>';header.appendChild(nav);}
+if(!document.getElementById('pp-native-documentation')){var note=document.createElement('section');note.id='pp-native-documentation';note.setAttribute('aria-labelledby','pp-native-documentation-title');note.style.cssText='margin:20px;padding:18px;background:#eff0f5;border:1px solid #dfe5f3;border-radius:10px;color:#0e1b4d';note.innerHTML='<h2 id="pp-native-documentation-title" style="font-size:20px;margin:0 0 10px">Before you order</h2><p style="font-size:14px;line-height:1.6">Request the lot-specific COA, confirm the lot number, and review storage guidance. For laboratory research use only. Not for human or animal consumption.</p><nav aria-label="Product documentation" style="display:flex;flex-wrap:wrap;gap:12px"><a data-pp-cta="cta_coa" href="/post/how-to-review-lot-specific-coa-research-materials" style="display:inline-block;padding:12px 0;color:#0e1b4d;text-decoration:underline">How to review a COA</a><a href="/lab-testing" style="display:inline-block;padding:12px 0;color:#0e1b4d;text-decoration:underline">Lab testing and documentation</a><a data-pp-cta="cta_catalog" href="/?catalog=all#pp-shop" style="display:inline-block;padding:12px 0;color:#0e1b4d;text-decoration:underline">Back to catalog</a></nav>';root.appendChild(note);}
+root.querySelectorAll('ul[data-hook="ProductSocialDataHooks.SocialSharing"]').forEach(function(group){group.setAttribute('role','group');group.setAttribute('aria-label','Share this product');group.querySelectorAll('li').forEach(function(item){item.setAttribute('role','presentation');});});
+function fit(){var h=Math.ceil(root.getBoundingClientRect().bottom-container.getBoundingClientRect().top);if(h>0&&h<30000&&container.style.minHeight!==h+'px')container.style.setProperty('min-height',h+'px','important');}
+fit();if(root!==watchedRoot){if(sizeObserver)sizeObserver.disconnect();if(window.ResizeObserver){sizeObserver=new ResizeObserver(fit);sizeObserver.observe(root);}watchedRoot=root;}return true;
+}
+var tries=0;setup();var timer=setInterval(function(){setup();if(++tries>=40)clearInterval(timer);},500);window.addEventListener('resize',setup,{passive:true});
 })();
-
-/* MB148: measured native quantity-input contrast and touch-target repair. */
 ;(function(){if(!/^\/product-page\//.test(location.pathname))return;var s=document.createElement('style');s.id='pp-quantity-accessibility';s.textContent='html.pp-product-display [data-hook="product-page"] input[role="spinbutton"]{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important;background:#fff!important;border:1px solid #4770db!important;width:44px!important;min-width:44px!important;height:44px!important;box-sizing:border-box!important}html.pp-product-display [data-hook="product-page"] fieldset:has(input[role="spinbutton"])>div{width:max-content!important;max-width:100%!important}html.pp-product-display [data-hook="product-page"] fieldset:has(input[role="spinbutton"]) button{min-width:44px!important;min-height:44px!important;color:#fff!important;fill:#fff!important;background:#0e1b4d!important}html.pp-product-display [data-hook="product-page"] fieldset:has(input[role="spinbutton"]) button svg{color:#fff!important;fill:#fff!important}';(document.head||document.documentElement).appendChild(s);})();
-
-/* MB148: present the existing catalog before the optional membership offer, retaining its controls. */
 ;(function(){if(!/^\/(?:home)?$/.test(location.pathname))return;function move(){var grid=document.getElementById('pp-pg'),button=document.querySelector('#pp-hp button[onclick*="ppJoinMembership"]'),section=button&&button.closest('#pp-hp > div');if(!grid||!section||section.contains(grid))return;if(grid.compareDocumentPosition(section)&Node.DOCUMENT_POSITION_PRECEDING){grid.insertAdjacentElement('afterend',section);section.setAttribute('data-pp-membership-after-catalog','1');}}move();var observer=new MutationObserver(move);observer.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){observer.disconnect();},20000);})();
-
-/* MB148: catalog CTAs open the existing authoritative All Products view. */
 ;(function(){if(!/^\/(?:home)?$/.test(location.pathname)||new URLSearchParams(location.search).get('catalog')!=='all')return;var attempts=0;function show(){var button=document.querySelector('#pp-hp .pp-cb[data-cat="All"]'),grid=document.getElementById('pp-pg');if(!button||!grid)return false;button.click();document.getElementById('pp-shop').scrollIntoView({block:'start'});return true;}if(!show()){var timer=setInterval(function(){if(show()||++attempts>=40)clearInterval(timer);},250);}})();
