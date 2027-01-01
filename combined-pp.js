@@ -1789,3 +1789,20 @@ if(ppShellAttempts>=12)clearInterval(ppShellTimer);
   style.textContent='#pp-trust-badges>div{min-width:0!important;flex-wrap:wrap;gap:18px!important}#pp-trust-badges>div>div{flex:0 1 240px;max-width:100%;box-sizing:border-box}html.pp-product-display body,html.pp-product-display #BACKGROUND_GROUP{background-color:#eff0f5!important}html.pp-product-display #BACKGROUND_GROUP .bgImage{display:none!important}html.pp-product-display #BACKGROUND_GROUP [data-testid="colorUnderlay"]{background:#eff0f5!important}html.pp-product-display [data-hook="product-page"]{color:#0e1b4d;background:#fff;border-radius:12px}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]{min-height:44px!important;background:#4770db!important;border-color:#4770db!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"],html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"] *,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"]:focus-visible,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]:focus-visible{outline:3px solid #0e1b4d!important;outline-offset:3px!important}';
   (document.head||document.documentElement).appendChild(style);
 })();
+
+/* MB148: keep the native product footer after expanded content and restore compact catalog navigation. */
+;(function(){
+ if(!/^\/product-page\//.test(location.pathname))return;
+ var style=document.createElement('style');style.id='pp-product-layout-repair';
+ style.textContent='html.pp-product-display #SITE_HEADER{height:88px!important;min-height:88px!important;background:#fff!important}#pp-product-navigation{position:absolute;top:20px;left:20px;right:80px;z-index:5;display:flex;align-items:center;gap:20px;min-height:44px;font:600 15px Archivo,Arial,sans-serif;color:#0e1b4d}#pp-product-navigation a{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important;text-decoration:none;display:inline-block;padding:10px 0}#pp-product-navigation a:last-child{text-decoration:underline}html.pp-product-display [data-hook="product-page"] h1,html.pp-product-display [data-hook="product-page"] p,html.pp-product-display [data-hook="product-page"] label,html.pp-product-display [data-hook="product-page"] [data-hook*="price"]{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important}';
+ (document.head||document.documentElement).appendChild(style);
+ var watchedRoot=null,sizeObserver=null;
+ function setup(){
+  var root=document.querySelector('[data-hook="product-page"]'),container=document.getElementById('PAGES_CONTAINER'),header=document.getElementById('SITE_HEADER');
+  if(!root||!container||!header)return false;
+  if(!document.getElementById('pp-product-navigation')){var nav=document.createElement('nav');nav.id='pp-product-navigation';nav.setAttribute('aria-label','Product navigation');nav.innerHTML='<a href="/">Precision USA Labs</a><a href="/category/all-products">Catalog</a>';header.appendChild(nav);}
+  function fit(){var h=Math.ceil(root.getBoundingClientRect().bottom-container.getBoundingClientRect().top);if(h>0&&h<30000&&container.style.minHeight!==h+'px')container.style.setProperty('min-height',h+'px','important');}
+  fit();if(root!==watchedRoot){if(sizeObserver)sizeObserver.disconnect();if(window.ResizeObserver){sizeObserver=new ResizeObserver(fit);sizeObserver.observe(root);}watchedRoot=root;}return true;
+ }
+ var tries=0;setup();var timer=setInterval(function(){setup();if(++tries>=40)clearInterval(timer);},500);window.addEventListener('resize',setup,{passive:true});
+})();
