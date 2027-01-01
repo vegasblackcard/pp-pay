@@ -261,9 +261,14 @@ var p=maps[m];
 for(var d=0;d<5&&p&&p!==document.body;d++){if(/^comp-/.test(p.id||'')||legacyText(p)){hide(p);break;}p=p.parentElement;}
 hide(maps[m]);
 }
-var nodes=document.querySelectorAll('section,div');
-for(var n=0;n<nodes.length;n++){
-if(legacyText(nodes[n])&&nodes[n].querySelector('input,textarea,iframe,button'))hide(nodes[n]);
+/* Only ancestors of controls can match the original descendant-control rule. */
+var controls=document.querySelectorAll('input,textarea,iframe,button'),ancestors=new Set();
+for(var n=0;n<controls.length;n++){
+for(var parent=controls[n].parentElement;parent;parent=parent.parentElement){
+if(ancestors.has(parent))break;
+ancestors.add(parent);
+if((parent.tagName==='SECTION'||parent.tagName==='DIV')&&legacyText(parent))hide(parent);
+}
 }
 if(location.pathname.replace(/\/+$/,'')==='/contact'&&!document.getElementById('pp-contact')){
 var boot=window.initContact||null;
@@ -1365,6 +1370,8 @@ var inner=page.querySelector('.pp-lt-inner');if(inner)inner.style.padding='0';
 var footer=document.getElementById('pp-footer');if(footer)document.body.insertBefore(page,footer);
 var style=document.createElement('style');style.id='pp-lab-page-accessibility';style.textContent='@media(min-width:980px){body:has(#pp-lab-testing) #pp-hdr{padding-top:5px;padding-bottom:5px}body:has(#pp-lab-testing) #pp-menu-btn,body:has(#pp-lab-testing) #pp-cart-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}}#pp-lab-testing a{display:inline-flex;align-items:center;min-height:44px}#pp-lab-testing .pp-coa-card a{display:block}#pp-lab-testing [style*="color:#abb8e6"]{color:#555!important}#pp-lab-testing .pp-coa-card a:focus-visible{outline:3px solid #0e1b4d;outline-offset:-3px}';document.head.appendChild(style);
 page.querySelectorAll('span[onclick]').forEach(function(span){var text=span.textContent,a=document.createElement('a');a.textContent=text;a.style.cssText=span.style.cssText;a.href=/lot number|Request COA/.test(text)?'/contact':'/?catalog=all#pp-shop';span.replaceWith(a);});
+var nextStep=Array.from(page.querySelectorAll('.pp-lt-inner > p')).find(function(p){return p.textContent.indexOf('After you review a COA,')===0;});
+if(nextStep){var actions=document.createElement('div');actions.id='pp-lab-next-steps';actions.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:0 0 16px';Array.from(nextStep.querySelectorAll('a')).forEach(function(a){actions.appendChild(a);});nextStep.textContent='Finished reviewing a COA? Continue browsing or request documentation for a specific lot.';nextStep.style.marginBottom='0';nextStep.after(actions);}
 page.querySelectorAll('.pp-coa-card img[onclick]').forEach(function(img){var a=document.createElement('a'),source=img.getAttribute('onclick').match(/ppCoaZoom\('([^']+)'/);a.href=source?source[1]:img.src;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Open '+img.alt+' full size in a new tab');img.removeAttribute('onclick');img.before(a);a.appendChild(img);});
 }
 function initFAQ(){if(!isFAQ||!document.body||document.getElementById('pp-faq'))return;injectPageShell();var fq=document.createElement('div');fq.id='pp-faq';fq.className='pp-cf';fq.style.maxWidth='720px';
