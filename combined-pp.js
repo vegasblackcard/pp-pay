@@ -510,8 +510,6 @@ productItems.push({
 "name":pr[0],
 "image":imgUrl,
 "url":SITE+'/product-page/'+({'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'}[pr[2]]||pr[2]),
-"sku":safeSku,
-"mpn":safeSku,
 "description":pr[0]+' — research material. Review the applicable lot documentation before ordering. Research use only.',
 "brand":{
 "@type":"Brand",
@@ -1218,7 +1216,7 @@ mbg.classList.add('open');
 window.scrollTo(0,0);
 var oldLd=document.getElementById('pp-product-ld');if(oldLd)oldLd.remove();
 var pld=document.createElement('script');pld.type='application/ld+json';pld.id='pp-product-ld';
-loadDescs().then(function(descs){var desc=descs[slug]||'Research material. Review the applicable lot documentation before ordering.';desc=desc.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().substring(0,300);var safeSku=(slug&&slug.length>0&&slug.length<=60)?slug:('PFP-'+(prod[0]||'').replace(/[^a-z0-9]+/gi,'-').slice(0,40));pld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":prod[0],"image":document.getElementById('pm-img').src,"url":"https://www.precisionusalabs.com/product-page/"+slug,"sku":safeSku,"mpn":safeSku,"description":desc,"brand":{"@type":"Brand","name":"Precision Labs"},"offers":{"@type":"Offer","priceCurrency":"USD","price":String(prod[3]),"availability":"https://schema.org/InStock","url":"https://www.precisionusalabs.com/product-page/"+slug,"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}});document.head.appendChild(pld);});
+loadDescs().then(function(descs){var desc=descs[slug]||'Research material. Review the applicable lot documentation before ordering.';desc=desc.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().substring(0,300);var safeSku=(slug&&slug.length>0&&slug.length<=60)?slug:('PFP-'+(prod[0]||'').replace(/[^a-z0-9]+/gi,'-').slice(0,40));pld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":prod[0],"image":document.getElementById('pm-img').src,"url":"https://www.precisionusalabs.com/product-page/"+slug,"description":desc,"brand":{"@type":"Brand","name":"Precision Labs"},"offers":{"@type":"Offer","priceCurrency":"USD","price":String(prod[3]),"availability":"https://schema.org/InStock","url":"https://www.precisionusalabs.com/product-page/"+slug,"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}});document.head.appendChild(pld);});
 var curSlug=slug;
 (function(){
 var GROUPS={'retatrutide-10mg':['retatrutide-10mg','retatrutide-20mg'],'retatrutide-20mg':['retatrutide-10mg','retatrutide-20mg']};
