@@ -1780,3 +1780,12 @@ if(ppShellAttempts>=12)clearInterval(ppShellTimer);
 
 /* MB148: non-sensitive documentation CTA events; no form or payment actions. */
 ;(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-pp-cta]');if(!a)return;var name=a.getAttribute('data-pp-cta');if(name!=='cta_catalog'&&name!=='cta_coa')return;var payload={event:name,page_path:location.pathname};window.dataLayer=window.dataLayer||[];window.dataLayer.push(payload);if(typeof window.gtag==='function')window.gtag('event',name,{page_path:location.pathname});});})();
+
+/* MB148: repair measured product-button contrast and wrap existing trust badges. */
+;(function(){
+  var product=/^\/product-page\//.test(location.pathname);
+  if(product)document.documentElement.classList.add('pp-product-display');
+  var style=document.createElement('style');style.id='pp-mb148-display';
+  style.textContent='#pp-trust-badges>div{min-width:0!important;flex-wrap:wrap;gap:18px!important}#pp-trust-badges>div>div{flex:0 1 240px;max-width:100%;box-sizing:border-box}html.pp-product-display body,html.pp-product-display #BACKGROUND_GROUP{background-color:#eff0f5!important}html.pp-product-display #BACKGROUND_GROUP .bgImage{display:none!important}html.pp-product-display #BACKGROUND_GROUP [data-testid="colorUnderlay"]{background:#eff0f5!important}html.pp-product-display [data-hook="product-page"]{color:#0e1b4d;background:#fff;border-radius:12px}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]{min-height:44px!important;background:#4770db!important;border-color:#4770db!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"],html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"],html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"] *,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.pp-product-display [data-hook="product-page"] button[data-hook="add-to-cart"]:focus-visible,html.pp-product-display [data-hook="product-page"] button[data-hook="buy-now-button"]:focus-visible{outline:3px solid #0e1b4d!important;outline-offset:3px!important}';
+  (document.head||document.documentElement).appendChild(style);
+})();
