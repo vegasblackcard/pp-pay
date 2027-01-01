@@ -147,11 +147,11 @@
   var _isHome=(function(){var p=location.pathname.replace(/\/+$/,'');return p===''||p==='/'||p==='/home';})();
   var SEO_TITLE='Precision Labs | Research Compounds & Lab Documentation';
   var metas=[
-    ['description','Explore Precision Labs research products, third-party testing documentation, certificates of analysis, and research-use resources.'],
-    ['keywords','research compounds, laboratory materials, BPC-157, TB-500, Semaglutide, Retatrutide, veteran owned research supplier, third party tested compounds, Precision Labs, NAD+, GHK-Cu, Ipamorelin, Tirzepatide, research chemicals, lab documentation'],
+    ['description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
+    ['keywords','research compounds, laboratory materials, BPC-157, TB-500, Semaglutide, Retatrutide, veteran owned research supplier, Precision Labs, NAD+, GHK-Cu, Ipamorelin, Tirzepatide, research chemicals, lab documentation'],
     ['robots','index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'],
     ['og:title','Precision Labs | Research Compounds & Lab Documentation'],
-    ['og:description','Explore Precision Labs research products, third-party testing documentation, certificates of analysis, and research-use resources.'],
+    ['og:description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
     ['og:url','https://www.precisionusalabs.com'],
     ['og:type','website'],
     ['og:site_name','Precision Labs'],
@@ -161,7 +161,7 @@
     ['og:locale','en_US'],
     ['twitter:card','summary_large_image'],
     ['twitter:title','Precision Labs | Research Compounds & Lab Documentation'],
-    ['twitter:description','Explore Precision Labs research products, third-party testing documentation, certificates of analysis, and research-use resources.'],
+    ['twitter:description','Precision Labs research products for laboratory use only. Request lot documentation before ordering.'],
     ['twitter:image','https://static.wixstatic.com/media/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png/v1/fill/w_1200,h_630,al_c,q_85,enc_auto/e76a5f_398beccf075b4f0c93d26b2a6ae2c997~mv2.png']
   ];
   function applySeoMeta(){
@@ -864,7 +864,7 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
 /* ============================================================
    CATEGORY PILLS + PRODUCTS
    ============================================================ */
-+'<div class="pp-cats" id="pp-shop">'+rp()+'</div><div style="text-align:center;margin:8px 0"><span onclick="window.location.href=\'/services\'" style="display:inline-block;padding:8px 20px;border-radius:40px;font-size:13px;font-weight:600;background:#4770db;color:#fff;cursor:pointer">Consultation</span></div><h2 class="pp-st" id="pp-grid-title">Best Sellers</h2><p class="pp-ss" id="pp-ss">'+((window.ppCatDesc||{}).BS||'')+'</p><p style="text-align:center;font-size:11px;color:#999;margin:0 0 10px">Research purposes only \u2022 Third-party tested</p><div class="pp-grid"><p id="pp-cnt" style="text-align:center;font-size:13px;color:#888;margin:0 0 10px">'+rcN+' Products</p><div class="pp-products" id="pp-pg">'+bsH+'</div></div>'
++'<div class="pp-cats" id="pp-shop">'+rp()+'</div><div style="text-align:center;margin:8px 0"><span onclick="window.location.href=\'/services\'" style="display:inline-block;padding:8px 20px;border-radius:40px;font-size:13px;font-weight:600;background:#4770db;color:#fff;cursor:pointer">Consultation</span></div><h2 class="pp-st" id="pp-grid-title">Best Sellers</h2><p class="pp-ss" id="pp-ss">'+((window.ppCatDesc||{}).BS||'')+'</p><p style="text-align:center;font-size:11px;color:#999;margin:0 0 10px">Research purposes only \u2022 Not for human use</p><div class="pp-grid"><p id="pp-cnt" style="text-align:center;font-size:13px;color:#888;margin:0 0 10px">'+rcN+' Products</p><div class="pp-products" id="pp-pg">'+bsH+'</div></div>'
 
 /* ============================================================
    FEATURED PRODUCT — direct crawlable link to a priority page
@@ -874,7 +874,7 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
 /* ============================================================
    REVIEWS / TESTIMONIALS SECTION
    ============================================================ */
-+'<div id="pp-reviews" style="max-width:1200px;margin:30px auto 0;padding:0 20px"><h2 style="text-align:center;font-family:Archivo,sans-serif;font-size:22px;font-weight:700;color:#0e1b4d;margin:0 0 6px">Customer Reviews</h2><p style="text-align:center;font-size:12px;color:#888;margin:0 0 20px">Verified customer reviews</p><div id="pp-review-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px"></div></div>'
+
 
 /* ============================================================
    FAQ SECTION — shown on /faq or inline
@@ -1328,8 +1328,8 @@ var ppDescCache=null;
 /* MB148: retired 404 description endpoint; retain the existing bundled fallback content. */
 window.ppExtraDesc=window.ppExtraDesc||{
 'research-starter-kit':'<p><strong>Research starter kit contents.</strong></p><ul><li>15 insulin syringes</li><li>15 individually sealed alcohol prep pads</li><li>1 reconstitution needle</li><li>Reconstitution supplies included with this kit</li></ul><p>Review each component label and applicable product documentation before use.</p><em>For research use only. Not for human consumption.</em>',
-'retatrutide-10mg':'<p><strong>Retatrutide 10mg</strong> is a high-interest research listing for researchers comparing modern metabolic compound documentation. The page is designed to keep the purchase path and the verification path together.</p><ul><li>Review batch documentation on the <a href="/lab-testing">Lab Testing &amp; COAs</a> page before ordering.</li><li>Use the <a href="/post/how-to-read-a-peptide-coa-in-2026-hplc-mass-spec-and-lot-matching">COA guide</a> to check identity, purity, and lot matching.</li><li>Confirm storage and handling details before the vial is moved into a study workflow.</li></ul><p>Research use only. Not for human consumption. Third-party testing and documentation are available for review.</p>',
-'retatrutide-20mg':'<p><strong>Retatrutide 20mg</strong> is a higher-quantity research listing for teams that want the same documentation-first checkout flow with a larger vial size. The listing is paired with the same verification resources as the 10mg option.</p><ul><li>Review batch documentation on the <a href="/lab-testing">Lab Testing &amp; COAs</a> page before ordering.</li><li>Use the <a href="/post/how-to-read-a-peptide-coa-in-2026-hplc-mass-spec-and-lot-matching">COA guide</a> to check identity, purity, and lot matching.</li><li>Confirm storage and handling details before the vial is moved into a study workflow.</li></ul><p>Research use only. Not for human consumption. Third-party testing and documentation are available for review.</p>'
+'retatrutide-10mg':'<p><strong>Retatrutide 10mg</strong> is a high-interest research listing for researchers comparing modern metabolic compound documentation. The page is designed to keep the purchase path and the verification path together.</p><ul><li>Review batch documentation on the <a href="/lab-testing">Lab Testing &amp; COAs</a> page before ordering.</li><li>Use the <a href="/post/how-to-read-a-peptide-coa-in-2026-hplc-mass-spec-and-lot-matching">COA guide</a> to check identity, purity, and lot matching.</li><li>Confirm storage and handling details before the vial is moved into a study workflow.</li></ul><p>Research use only. Not for human consumption. Ask us about lot documentation before ordering.</p>',
+'retatrutide-20mg':'<p><strong>Retatrutide 20mg</strong> is a higher-quantity research listing for teams that want the same documentation-first checkout flow with a larger vial size. The listing is paired with the same verification resources as the 10mg option.</p><ul><li>Review batch documentation on the <a href="/lab-testing">Lab Testing &amp; COAs</a> page before ordering.</li><li>Use the <a href="/post/how-to-read-a-peptide-coa-in-2026-hplc-mass-spec-and-lot-matching">COA guide</a> to check identity, purity, and lot matching.</li><li>Confirm storage and handling details before the vial is moved into a study workflow.</li></ul><p>Research use only. Not for human consumption. Ask us about lot documentation before ordering.</p>'
 };
 function loadDescs(){if(!ppDescCache)ppDescCache=Object.assign({},window.ppExtraDesc||{});return Promise.resolve(ppDescCache);}
 loadDescs();
@@ -1768,19 +1768,7 @@ if(ppShellAttempts>=12)clearInterval(ppShellTimer);
   };
 })();
 
-/* ==== Customer Reviews render (data-driven; add future reviews to PP_REVIEWS) — 2026-07-18 ==== */
-;(function(){
-  var PP_REVIEWS=[
-    {name:'Alexandra P.',rating:5,product:'Precision Labs order',date:'Jul 2026',badge:'Customer submitted',text:"The ordering process was straightforward, communication was responsive, and the documentation was easy to review. Everything arrived carefully packaged and clearly labeled."},
-    {name:'Sarah S.',rating:5,product:'Research Circle membership',date:'Jul 2026',badge:'Customer submitted',text:"The independent third-party testing and batch documentation stood out immediately. The team answered my questions promptly, never rushed the conversation, and made the research information easy to understand."}
-  ];
-  function stars(n){var s='';for(var i=0;i<5;i++){s+='<span style="color:'+(i<n?'#f5a623':'#dcdce3')+'">★</span>';}return s;}
-  function esc(t){return String(t).replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function render(){var c=document.getElementById('pp-review-cards');if(!c||c.getAttribute('data-done'))return;if(!PP_REVIEWS.length)return;c.setAttribute('data-done','1');
-    c.innerHTML=PP_REVIEWS.map(function(r){return '<div style="background:#fff;border-radius:12px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1px solid #edf0f7;text-align:left"><div style="font-size:19px;letter-spacing:2px;margin:0 0 10px">'+stars(r.rating)+'</div><p style="font-size:14px;color:#333;line-height:1.65;margin:0 0 14px">“'+esc(r.text)+'”</p><div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f0f0;padding-top:12px"><div><div style="font-weight:700;color:#0e1b4d;font-size:14px">'+esc(r.name)+'</div><div style="font-size:12px;color:#888">'+esc(r.product)+' · '+esc(r.date)+'</div></div><span style="font-size:11px;font-weight:700;color:#2e7d32;background:#e8f5e9;padding:4px 10px;border-radius:20px;white-space:nowrap">✓ '+esc(r.badge||'Customer submitted')+'</span></div></div>';}).join('')+'<p style="grid-column:1/-1;font-size:11px;color:#6b7280;line-height:1.5;margin:4px 0 0;text-align:center">Customer-submitted experiences are individual and are not medical advice. Results vary.</p>';}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
-  var n=0;var iv=setInterval(function(){n++;render();if(n>=15)clearInterval(iv);},600);
-})();
+/* MB148: unverified hardcoded testimonials withdrawn; original text retained in rollback backup. */
 
 /* MB148: non-sensitive documentation CTA events; no form or payment actions. */
 ;(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-pp-cta]');if(!a)return;var name=a.getAttribute('data-pp-cta');if(name!=='cta_catalog'&&name!=='cta_coa'&&name!=='cta_product')return;var params={page_path:location.pathname};if(name==='cta_product'){var item=a.getAttribute('data-pp-item');if(item!=='bpc-157-10mg'&&item!=='rt3-10mg')return;params.item_id=item;}var payload=Object.assign({event:name},params);window.dataLayer=window.dataLayer||[];window.dataLayer.push(payload);if(typeof window.gtag==='function')window.gtag('event',name,params);});})();
