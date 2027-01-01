@@ -1,5 +1,7 @@
 
 (function(){
+/* MB148: preserve scalable mobile layout and readable shared legal footer. */
+;(function(){function fix(){var m=document.querySelector('meta[name="viewport"]');if(m)m.setAttribute('content','width=device-width, initial-scale=1');if(!document.getElementById('pp-shared-footer-contrast')){var st=document.createElement('style');st.id='pp-shared-footer-contrast';st.textContent='body #pp-footer,html.pp-product-display #SITE_FOOTER,html.pp-product-display #SITE_FOOTER [id^=comp-]{background-color:#0e1b4d!important}html.pp-product-display #SITE_FOOTER *,html.pp-product-display #SITE_FOOTER a{color:#fff!important;-webkit-text-fill-color:#fff!important}body #pp-footer span,body #pp-footer a,body #pp-footer #pp-ruo-footer{color:#fff!important;-webkit-text-fill-color:#fff!important}';document.head.appendChild(st);}document.querySelectorAll('img[alt]').forEach(function(im){if(/DSIP/i.test(im.alt)&&/peptides?/i.test(im.alt))im.alt=im.alt.replace(/peptides?/gi,'compound');});}fix();document.addEventListener('DOMContentLoaded',fix);var n=0,t=setInterval(function(){fix();if(++n>=30)clearInterval(t);},500);})();
 
 /* Wix can keep the old document alive during client-side route changes. The
    storefront is route-initialized, so force one real document load whenever
@@ -431,7 +433,7 @@
 
   // Preserve analytics without competing with critical rendering.
   function startTelemetry(){
-    if(isNewSession){track('session_start');fetchGeo();}
+    if(isNewSession){track('session_start');/* Optional third-party geo enrichment retired: upstream quota errors; core session/CTA tracking unchanged. */}
     track('page_view',location.pathname);
   }
   if('requestIdleCallback'in window)requestIdleCallback(startTelemetry,{timeout:5000});
@@ -547,12 +549,12 @@ function injectSEOSchema(){
   /* 3. LocalBusiness */
   addLD({
     "@context":"https://schema.org",
-    "@type":"VitaminStore",
+    "@type":"Store",
     "name":"Precision Labs",
     "image":LOGO,
     "url":SITE,
     "telephone":"+17253396023",
-    "description":"Veteran-owned supplier offering research materials with product and lot documentation available where published or on request. Serving researchers nationwide.",
+    "description":"Research compounds and laboratory materials with lot documentation. For research use only.",
     "address":{
       "@type":"PostalAddress",
       "streetAddress":"3200 S Las Vegas Blvd",
@@ -596,7 +598,7 @@ function injectSEOSchema(){
         "url":SITE+'/product-page/'+({'retatrutide-10mg':'rt3-10mg','retatrutide-20mg':'rt3-20mg'}[pr[2]]||pr[2]),
         "sku":safeSku,
         "mpn":safeSku,
-        "identifierExists":false,
+
         "description":pr[0]+' — research material. Review the applicable lot documentation before ordering. Research use only.',
         "brand":{
           "@type":"Brand",
@@ -1364,7 +1366,7 @@ window.scrollTo(0,0);
 /* JSON-LD Product Schema */
 var oldLd=document.getElementById('pp-product-ld');if(oldLd)oldLd.remove();
 var pld=document.createElement('script');pld.type='application/ld+json';pld.id='pp-product-ld';
-loadDescs().then(function(descs){var desc=descs[slug]||'Research material. Review the applicable lot documentation before ordering.';desc=desc.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().substring(0,300);var safeSku=(slug&&slug.length>0&&slug.length<=60)?slug:('PFP-'+(prod[0]||'').replace(/[^a-z0-9]+/gi,'-').slice(0,40));pld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":prod[0],"image":document.getElementById('pm-img').src,"url":"https://www.precisionusalabs.com/product-page/"+slug,"sku":safeSku,"mpn":safeSku,"identifierExists":false,"description":desc,"brand":{"@type":"Brand","name":"Precision Labs"},"offers":{"@type":"Offer","priceCurrency":"USD","price":String(prod[3]),"availability":"https://schema.org/InStock","url":"https://www.precisionusalabs.com/product-page/"+slug,"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}});document.head.appendChild(pld);});
+loadDescs().then(function(descs){var desc=descs[slug]||'Research material. Review the applicable lot documentation before ordering.';desc=desc.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().substring(0,300);var safeSku=(slug&&slug.length>0&&slug.length<=60)?slug:('PFP-'+(prod[0]||'').replace(/[^a-z0-9]+/gi,'-').slice(0,40));pld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product","name":prod[0],"image":document.getElementById('pm-img').src,"url":"https://www.precisionusalabs.com/product-page/"+slug,"sku":safeSku,"mpn":safeSku,"description":desc,"brand":{"@type":"Brand","name":"Precision Labs"},"offers":{"@type":"Offer","priceCurrency":"USD","price":String(prod[3]),"availability":"https://schema.org/InStock","url":"https://www.precisionusalabs.com/product-page/"+slug,"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14}}});document.head.appendChild(pld);});
 var curSlug=slug;
 /* dose-variant picker (two squares) — swaps SKU + price in-modal. Add groups here. */
 (function(){
