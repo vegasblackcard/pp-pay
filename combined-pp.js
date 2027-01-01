@@ -710,7 +710,7 @@ var P=[
 ["Bacteriostatic Water 3ml","e76a5f_b56c81950fcf45e7973ab25a31dfed48~mv2.png","bacteriostatic-water-3ml",8],
 ["Beauty Blend 10ml","e76a5f_bad7b16678cd48f8ab55396f16140a83~mv2.png","beauty-blend-10ml",120],
 ["BPC-157 / TB-500 30ct Strawberry Watermelon","e76a5f_387009bb57634df4b140e8085b14aec5~mv2.png","bpc-157-tb-500-30ct-strawberry-watermelon",179.99],
-["BPC-157 10mg","e76a5f_904263486d0f4d6d9067a0700b19fd3d~mv2.png","bpc-157-10mg",50],
+["BPC-157 10mg","e76a5f_904263486d0f4d6d9067a0700b19fd3d~mv2.png","bpc-157-10mg",55],
 ["BPC-157 5mg","e76a5f_c083009ebab1491d90844e42d22d93a4~mv2.png","bpc-157-5mg",40],
 ["Cagrilintide 10mg","e76a5f_f1cae1825e6a49ea863c241cef1e8fe6~mv2.png","cagrilintide-10mg",85],
 ["CJC-1295 / Ipamorelin 5mg/5mg","e76a5f_76d7f3065828407c97262052bfc5b827~mv2.png","cjc-1295-ipamorelin-5mg5mg",60],
