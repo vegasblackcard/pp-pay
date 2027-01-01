@@ -1806,3 +1806,6 @@ if(ppShellAttempts>=12)clearInterval(ppShellTimer);
  }
  var tries=0;setup();var timer=setInterval(function(){setup();if(++tries>=40)clearInterval(timer);},500);window.addEventListener('resize',setup,{passive:true});
 })();
+
+/* MB148: measured native quantity-input contrast and touch-target repair. */
+;(function(){if(!/^\/product-page\//.test(location.pathname))return;var s=document.createElement('style');s.id='pp-quantity-accessibility';s.textContent='html.pp-product-display [data-hook="product-page"] input[role="spinbutton"]{color:#0e1b4d!important;-webkit-text-fill-color:#0e1b4d!important;background:#fff!important;border:1px solid #4770db!important;width:44px!important;min-width:44px!important;height:44px!important;box-sizing:border-box!important}html.pp-product-display [data-hook="product-page"] fieldset:has(input[role="spinbutton"])>div{width:max-content!important;max-width:100%!important}html.pp-product-display [data-hook="product-page"] fieldset:has(input[role="spinbutton"]) button{min-width:44px!important;min-height:44px!important;color:#fff!important;fill:#fff!important;background:#0e1b4d!important}html.pp-product-display [data-hook="product-page"] fieldset:has(input[role="spinbutton"]) button svg{color:#fff!important;fill:#fff!important}';(document.head||document.documentElement).appendChild(s);})();
