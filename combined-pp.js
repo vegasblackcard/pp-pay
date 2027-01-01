@@ -1351,17 +1351,21 @@ var ltHTML='<button class="pp-lt-close" onclick="this.parentElement.remove()">&t
 +'<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0"><span onclick="document.querySelector(\'.pp-lt-overlay\').remove();window.location.href=\'/contact\'" style="display:inline-block;padding:14px 28px;background:#4770db;color:#fff;border-radius:40px;font-size:15px;font-weight:600;cursor:pointer">Request COA</span><span onclick="document.querySelector(\'.pp-lt-overlay\').remove()" style="display:inline-block;padding:14px 28px;background:#0e1b4d;color:#fff;border-radius:40px;font-size:15px;font-weight:600;cursor:pointer">Back to Products</span></div>'
 +'<div style="background:#fff8e1;border-radius:10px;padding:16px;margin:16px 0;border:1px solid #ffe082"><p style="text-align:left;font-size:12px;color:#6d5200;margin:0;line-height:1.6"><strong>Note:</strong> COA documents are updated with each new production batch. If you have a specific lot number, we can provide the exact COA for your batch. All products are for research and educational purposes only.</p></div>'
 +'</div>';
-window.ppShowLabTesting=function(){if(document.querySelector('.pp-lt-overlay'))return;var ov=document.createElement('div');ov.className='pp-lt-overlay';ov.innerHTML=ltHTML;document.body.appendChild(ov);ov.scrollTop=0;};
+window.ppShowLabTesting=function(){var page=document.getElementById('pp-lab-testing');if(page){page.scrollIntoView({block:'start'});return;}if(document.querySelector('.pp-lt-overlay'))return;var ov=document.createElement('div');ov.className='pp-lt-overlay';ov.innerHTML=ltHTML;document.body.appendChild(ov);ov.scrollTop=0;};
 })();
-function initLabTesting(){if(!isLabTesting)return;
+function initLabTesting(){if(!isLabTesting||!document.body||document.getElementById('pp-lab-testing'))return;
 injectPageShell();
-var hw=document.getElementById('pp-hide-wix');if(hw)hw.remove();
-var rv=document.createElement('style');rv.id='pp-lt-visible';rv.textContent='body{opacity:1!important;background:#eff0f5!important}';document.head.appendChild(rv);
-document.body.style.cssText='opacity:1!important;background:#eff0f5!important;overflow:auto!important';
-['#PAGES_CONTAINER','#SITE_PAGES','#masterPage','#BACKGROUND_GROUP','#site-root','#SCROLL_TO_TOP','#SITE_HEADER','#SITE_FOOTER'].forEach(function(s){var el=document.querySelector(s);if(el)el.style.cssText='display:none!important';});
-document.querySelectorAll('[id^="comp-"]').forEach(function(c){c.style.display='none';});
-if(window.ppShowLabTesting){window.ppShowLabTesting();}
-var marker=document.createElement('div');marker.id='pp-lab-testing';document.body.appendChild(marker);
+if(!window.ppShowLabTesting)return;
+window.ppShowLabTesting();
+var page=document.querySelector('.pp-lt-overlay');if(!page)return;
+page.className='pp-cf pp-lt-page';page.id='pp-lab-testing';page.style.maxWidth='900px';
+var close=page.querySelector('.pp-lt-close');if(close)close.remove();
+var title=page.querySelector('.pp-lt-inner h2');if(title){var h1=document.createElement('h1');h1.textContent=title.textContent;title.replaceWith(h1);}
+var inner=page.querySelector('.pp-lt-inner');if(inner)inner.style.padding='0';
+var footer=document.getElementById('pp-footer');if(footer)document.body.insertBefore(page,footer);
+var style=document.createElement('style');style.id='pp-lab-page-accessibility';style.textContent='#pp-lab-testing a{display:inline-flex;align-items:center;min-height:44px}#pp-lab-testing .pp-coa-card a{display:block}#pp-lab-testing [style*="color:#abb8e6"]{color:#555!important}#pp-lab-testing .pp-coa-card a:focus-visible{outline:3px solid #0e1b4d;outline-offset:-3px}';document.head.appendChild(style);
+page.querySelectorAll('span[onclick]').forEach(function(span){var text=span.textContent,a=document.createElement('a');a.textContent=text;a.style.cssText=span.style.cssText;a.href=/lot number|Request COA/.test(text)?'/contact':'/?catalog=all#pp-shop';span.replaceWith(a);});
+page.querySelectorAll('.pp-coa-card img[onclick]').forEach(function(img){var a=document.createElement('a'),source=img.getAttribute('onclick').match(/ppCoaZoom\('([^']+)'/);a.href=source?source[1]:img.src;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Open '+img.alt+' full size in a new tab');img.removeAttribute('onclick');img.before(a);a.appendChild(img);});
 }
 function initFAQ(){if(!isFAQ||!document.body||document.getElementById('pp-faq'))return;injectPageShell();var fq=document.createElement('div');fq.id='pp-faq';fq.className='pp-cf';fq.style.maxWidth='720px';
 var faqs=[
