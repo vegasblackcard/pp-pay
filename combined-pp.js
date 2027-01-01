@@ -26,9 +26,11 @@
   origin.href='https://cdn.jsdelivr.net';
   origin.crossOrigin='anonymous';
   document.head.appendChild(origin);
+  if(location.pathname!=='/'&&location.pathname!=='')return;
   var hero=document.createElement('link');
   hero.rel='preload';
   hero.as='image';
+  hero.setAttribute('fetchpriority','high');
   hero.href='https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp';
   hero.setAttribute('imagesrcset','https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-480.webp 480w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-720.webp 720w, https://cdn.jsdelivr.net/gh/vegasblackcard/pp-pay@e028441/assets/hero/precision-hero-1080.webp 1080w');
   hero.setAttribute('imagesizes','100vw');
