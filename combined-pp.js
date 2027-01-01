@@ -292,7 +292,7 @@ anchor.appendChild(d);
 function run(){removeLegacyContact();addHomeContact();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 var tries=0,iv=setInterval(function(){tries++;run();if(tries>=30)clearInterval(iv);},500);
-try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+var contactQueued=false;function queueContactCleanup(){if(contactQueued)return;contactQueued=true;requestAnimationFrame(function(){contactQueued=false;run();});}try{new MutationObserver(queueContactCleanup).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
 }catch(e){}})();
 (function(){
 var GA_ID='G-3CJLDN3EK8';
