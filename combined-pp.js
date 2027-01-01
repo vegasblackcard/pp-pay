@@ -1156,9 +1156,9 @@ function initContact(){
 if(!document.body||document.getElementById('pp-contact'))return;
 injectPageShell();
 var cf=document.createElement('div');cf.id='pp-contact';cf.className='pp-cf';
-cf.innerHTML='<h1>Contact Precision Labs</h1><p>Have a question? Send us a message and we\'ll get back to you.<br><a href="mailto:info@precisionusalabs.com" style="display:inline-block;margin-top:8px;color:#4770db;font-weight:600">info@precisionusalabs.com</a></p><form id="pp-cform"><label>Name</label><input type="text" id="pp-cn" required><label>Email</label><input type="email" id="pp-ce" required><label>Message</label><textarea id="pp-cm" required></textarea><button type="submit">Send Message</button></form>';
+cf.innerHTML='<h1>Contact Precision Labs</h1><p>Have a question? Send us a message and we\'ll get back to you.<br><a href="mailto:info@precisionusalabs.com" style="display:inline-block;margin-top:8px;color:#4770db;font-weight:600">info@precisionusalabs.com</a></p><form id="pp-cform"><label for="pp-cn">Name</label><input type="text" id="pp-cn" autocomplete="name" required><label for="pp-ce">Email</label><input type="email" id="pp-ce" autocomplete="email" required><label for="pp-cm">Message</label><textarea id="pp-cm" required></textarea><button type="submit">Open Email Draft</button><p style="margin:14px 0 0">Your email app opens a draft. Send it there to contact us. Nothing is sent from this page.</p></form>';
 document.body.appendChild(cf);
-document.getElementById('pp-cform').onsubmit=function(e){e.preventDefault();var n=document.getElementById('pp-cn').value;cf.innerHTML='<div class="pp-sent"><h1>Thank You!</h1><p>Thanks '+n+', your message has been sent. We\'ll get back to you soon.</p><p><span onclick="window.location.href=\'/\'" style="color:#4770db;font-weight:600;cursor:pointer">Back to Home</span></p></div>';};
+document.getElementById('pp-cform').onsubmit=function(e){e.preventDefault();var name=document.getElementById('pp-cn').value,email=document.getElementById('pp-ce').value,message=document.getElementById('pp-cm').value;var body='Name: '+name+'\nEmail: '+email+'\n\n'+message;window.location.href='mailto:info@precisionusalabs.com?subject='+encodeURIComponent('Precision Labs inquiry')+'&body='+encodeURIComponent(body);};
 }
 function initAbout(){
 if(!document.body||document.getElementById('pp-about'))return;
