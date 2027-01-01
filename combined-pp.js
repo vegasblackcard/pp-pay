@@ -875,6 +875,7 @@ var bsH=rc('BS');d.innerHTML='<div class="pp-hero"><img src="https://cdn.jsdeliv
    REVIEWS / TESTIMONIALS SECTION
    ============================================================ */
 
++'<section id="pp-reviews" aria-label="Customer feedback" style="max-width:1200px;margin:30px auto 0;padding:0 20px"></section>'
 
 /* ============================================================
    FAQ SECTION — shown on /faq or inline
