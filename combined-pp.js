@@ -167,47 +167,90 @@ for(var i=1;i<found.length;i++)found[i].remove();
 }
 })();
 (function(){
-var crawlerUA=/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|whatsapp|google-inspectiontool|lighthouse/i;
-if(crawlerUA.test(navigator.userAgent||''))return;
-var AV_KEY='pp_age_verified';
-var stored=localStorage.getItem(AV_KEY);
-if(stored){
-var ts=parseInt(stored,10);
-if(!isNaN(ts)&&(Date.now()-ts)<30*24*60*60*1000)return;
+'use strict';
+const key = 'pp_entry_age21_lab_v1';
+const ttl = 30 * 24 * 60 * 60 * 1000;
+function accepted(){
+  try {
+    const stamp = Number(window.localStorage.getItem(key));
+    const elapsed = Date.now()-stamp;
+    return Number.isSafeInteger(stamp) && stamp > 0 && elapsed >= 0 && elapsed < ttl;
+  } catch (_) { return false; }
 }
-var avStyle=document.createElement('style');
-avStyle.id='pp-av-style';
-avStyle.textContent='body{overflow:hidden!important}#pp-age-gate{position:fixed;inset:0;z-index:999999;background:rgba(14,27,77,0.95);display:flex;align-items:center;justify-content:center;font-family:Archivo,Questrial,sans-serif}#pp-age-gate *{box-sizing:border-box}#pp-av-box{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:16px;max-width:420px;width:90%;padding:36px 28px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.4)}#pp-av-box h2{font-family:Archivo,sans-serif;font-size:22px;font-weight:700;color:#0e1b4d;margin:0 0 6px}#pp-av-box .pp-av-brand{font-family:Archivo,sans-serif;font-size:20px;font-weight:700;color:#0e1b4d;letter-spacing:1px;margin:0 0 20px;display:block}#pp-av-box .pp-av-line{width:60px;height:3px;background:#4770db;margin:0 auto 18px;border-radius:2px}#pp-av-box p{font-size:14px;color:#555;line-height:1.6;margin:0 0 24px}#pp-av-enter{display:block;width:100%;padding:14px;background:#4770db;color:#fff;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;margin:0 0 10px;transition:background .2s}#pp-av-enter:hover{background:#3558b8}#pp-av-exit{display:block;width:100%;padding:14px;background:#ddd;color:#555;border:none;border-radius:40px;font-size:16px;font-weight:600;cursor:pointer;transition:background .2s}#pp-av-exit:hover{background:#ccc}';
-(document.head||document.documentElement).appendChild(avStyle);
-function showGate(){
-if(document.getElementById('pp-age-gate'))return;
-var gate=document.createElement('div');
-gate.id='pp-age-gate';
-gate.innerHTML='<div id="pp-av-box"><span class="pp-av-brand">Precision Labs</span><div class="pp-av-line"></div><h2>Research Products</h2><p><strong>Verify to Enter</strong> \u2014 You must be 21 or older. Products are for laboratory research only.</p><input id="pp-lg-first" aria-label="First name" type="text" placeholder="First name" autocomplete="given-name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 10px;box-sizing:border-box"><input id="pp-lg-last" aria-label="Last name" type="text" placeholder="Last name" autocomplete="family-name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 10px;box-sizing:border-box"><input id="pp-lg-email" aria-label="Email" type="email" placeholder="Email" autocomplete="email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin:0 0 12px;box-sizing:border-box"><label id="pp-lg-age-label" style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:13px;color:#333;margin:0 0 8px;line-height:1.4"><input id="pp-lg-age" type="checkbox" style="margin-top:2px;flex-shrink:0"><span>I confirm I am 21 or older.</span></label><label id="pp-lg-clabel" style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:12px;color:#555;margin:0 0 4px;line-height:1.4"><input id="pp-lg-consent" type="checkbox" style="margin-top:2px;flex-shrink:0"><span>Send me optional updates. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label><button id="pp-av-enter">Enter Site</button><button id="pp-av-exit">I am under 21 \u2014 Exit</button></div>';
-(document.body||document.documentElement).appendChild(gate);
-document.getElementById('pp-av-enter').onclick=function(){
-var fn=(document.getElementById('pp-lg-first').value||'').trim();
-var ln=(document.getElementById('pp-lg-last').value||'').trim();
-var em=(document.getElementById('pp-lg-email').value||'').trim();
-var consent=document.getElementById('pp-lg-consent').checked;
-var age=document.getElementById('pp-lg-age').checked;
-if(!fn||!ln){document.getElementById('pp-lg-first').style.border='2px solid #c62828';document.getElementById('pp-lg-last').style.border='2px solid #c62828';return;}
-if(em.indexOf('@')<1){document.getElementById('pp-lg-email').style.border='2px solid #c62828';return;}
-if(!age){document.getElementById('pp-lg-age-label').style.color='#c62828';return;}
-var lead={name:fn+' '+ln,first:fn,last:ln,email:em,consent:consent,age21:true,source:'entry-gate',ts:Date.now(),page:location.pathname};
-try{localStorage.setItem('pp_lead',JSON.stringify(lead));}catch(e){}
-try{var x=new XMLHttpRequest();x.open('POST','https://bennies-mac-mini-1.tail121a00.ts.net/collect/track',true);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({vid:(localStorage.getItem('pp_vid')||''),event:'lead_capture',detail:lead,ts:Date.now(),page:location.pathname}));}catch(e){}
-localStorage.setItem(AV_KEY,String(Date.now()));
-gate.remove();
-var avs=document.getElementById('pp-av-style');if(avs)avs.remove();
-document.body.style.overflow='';
-};
-document.getElementById('pp-av-exit').onclick=function(){
-window.location.href='https://www.google.com';
-};
+function mount(){
+  if(document.getElementById('pp-age-gate') || document[key] === true || accepted()) return;
+  const gate=document.createElement('dialog');
+  gate.id='pp-age-gate';
+  gate.setAttribute('closedby','none');
+  let confirmed=false;
+  gate.setAttribute('aria-labelledby','pp-welcome');
+  gate.setAttribute('aria-describedby','pp-instruction');
+  const style=document.createElement('style');
+  style.id='pp-av-style';
+  style.textContent=`
+  html:has(#pp-age-gate[open]),body:has(#pp-age-gate[open]){overflow:hidden!important}
+  #pp-age-gate::backdrop{background:rgba(14,27,77,.95)}
+  #pp-age-gate[open]{display:block!important;position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box;width:min(420px,calc(100% - 28px))!important;max-width:100%;height:fit-content;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;pointer-events:auto!important;background:#fff!important;border:0;border-radius:16px;padding:0;color:#0e1b4d;font:16px/1.45 Archivo,Questrial,sans-serif;text-align:left;box-shadow:0 12px 46px rgba(0,0,0,.16);color-scheme:light}
+  #pp-age-gate *{box-sizing:border-box;pointer-events:auto!important;font-family:inherit}
+  #pp-age-gate .pp-body{padding:clamp(19px,5vw,30px) clamp(18px,5vw,28px) 12px}
+  #pp-age-gate .pp-mark{display:block;width:60px;height:3px;border-radius:4px;background:#4770db;margin:0 0 16px}
+  #pp-age-gate h2{margin:0 0 8px!important;font-size:clamp(22px,5.3vw,25px)!important;font-weight:700;line-height:1.16;letter-spacing:-.03em;color:#0e1b4d!important;text-align:left}
+  #pp-age-gate p{margin:0 0 16px;font-size:15px;line-height:1.4;text-align:left;color:#0e1b4d!important}
+  #pp-age-gate label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:14px 0;margin:0;border-top:1px solid #e5e7eb;min-height:48px;font-size:16px;line-height:1.4;color:#0e1b4d!important}
+  #pp-age-gate input{appearance:auto;position:static;opacity:1;flex:0 0 21px;width:21px;height:21px;margin:1px 0 0;cursor:pointer;accent-color:#0e1b4d}
+  #pp-age-gate button{display:block;text-align:center;min-height:46px;cursor:pointer;background:transparent;color:#0e1b4d;border:0;padding:10px 16px;margin:4px auto 0;font-size:15px;font-weight:600;line-height:1.35}
+  #pp-age-gate #pp-av-enter{border-radius:40px;width:100%;background:#0e1b4d;color:white;font-size:17px;min-height:50px;margin-top:8px;font-weight:700}
+  #pp-age-gate #pp-av-enter:disabled{background:#e5e7eb;color:#0e1b4d;cursor:not-allowed}
+  #pp-age-gate #pp-av-exit{text-decoration:underline;text-underline-offset:3px}
+  #pp-age-gate :focus-visible{outline:3px solid #4770db;outline-offset:3px}
+  #pp-av-shield{position:fixed;inset:0;z-index:2147483646;background:#0e1b4d;pointer-events:auto!important}
+  #pp-age-gate.pp-fallback{z-index:2147483647;box-shadow:0 0 0 150vmax #0e1b4d}
+  `;
+  gate.innerHTML=`<div class="pp-body"><span class="pp-mark" aria-hidden="true"></span>
+   <h2 id="pp-welcome">Welcome to Precision Labs</h2>
+   <p id="pp-instruction">Please confirm both statements to continue.</p>
+   <label><input id="pp-entry-age" type="checkbox" required autocomplete="off"><span>I am 21 or older.</span></label>
+   <label><input id="pp-entry-lab" type="checkbox" required autocomplete="off"><span>I understand these products are for laboratory research only and are not for human or animal consumption.</span></label>
+   <button type="button" id="pp-av-enter" disabled>Enter site</button>
+   <button type="button" id="pp-av-exit">Leave site</button></div>`;
+  const age=gate.querySelector('#pp-entry-age'), lab=gate.querySelector('#pp-entry-lab');
+  const enter=gate.querySelector('#pp-av-enter'), leave=gate.querySelector('#pp-av-exit');
+  const previous=document.activeElement;
+  let shield;
+  age.checked=lab.checked=false;
+  function update(){enter.disabled=!(age.checked && lab.checked);}
+  age.addEventListener('change',update);lab.addEventListener('change',update);
+  gate.addEventListener('cancel',e=>{e.preventDefault();leave.focus();});
+  gate.addEventListener('close',()=>{if(!confirmed && gate.isConnected && !gate.open){gate.showModal();age.focus();}});
+  gate.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave.focus();return;}
+    if(e.key==='Tab' && e.shiftKey && document.activeElement===age){e.preventDefault();leave.focus();}
+    else if(e.key==='Tab' && !e.shiftKey && document.activeElement===leave){e.preventDefault();age.focus();}
+  });
+  enter.addEventListener('click',()=>{
+    if(!age.checked || !lab.checked)return;
+    confirmed=true;
+    document[key]=true;
+    try{window.localStorage.setItem(key,String(Date.now()));}catch(_){}
+    if(gate.open && typeof gate.close==='function')gate.close();
+    if(shield){shield.remove();document.removeEventListener('focusin',contain,true);}
+    gate.remove();style.remove();
+    if(previous && previous.isConnected && typeof previous.focus==='function')previous.focus({preventScroll:true});
+  });
+  leave.addEventListener('click',()=>window.location.replace('about:blank'));
+  document.head.appendChild(style);document.body.appendChild(gate);
+  function contain(e){if(!gate.contains(e.target))age.focus();}
+  if(typeof gate.showModal==='function')gate.showModal();
+  else{
+    shield=document.createElement('div');shield.id='pp-av-shield';
+    document.body.appendChild(shield);
+    document.addEventListener('focusin',contain,true);
+    gate.classList.add('pp-fallback');gate.setAttribute('role','dialog');
+    gate.setAttribute('aria-modal','true');gate.setAttribute('open','');
+  }
+  age.focus({preventScroll:true});
 }
-if(document.body)showGate();
-else document.addEventListener('DOMContentLoaded',showGate);
+if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount,{once:true});
 })();
 (function(){
 var css=document.createElement('style');
@@ -345,10 +388,12 @@ function getOS(){var u=navigator.userAgent;if(u.indexOf('Win')>-1)return'Windows
 var testRun=new URLSearchParams(location.search).get('pp_tracking_test')||'';
 if(!/^mb147_[A-Za-z0-9_-]{1,80}$/.test(testRun))testRun='';
 if(testRun)SESSION_KEY='pp_test_session_'+testRun;
+try{
 var vid=testRun?('mb147_test_'+testRun):getVid(),device=getDevice(),browser=getBrowser(),os=getOS(),sessionStart=Date.now(),geoData=null;
 var lastSession=parseInt(localStorage.getItem(SESSION_KEY)||'0',10);
 var isNewSession=(Date.now()-lastSession)>30*60*1000;
 localStorage.setItem(SESSION_KEY,String(Date.now()));
+}catch(storageError){return;}
 function track(event,detail){
 var now=Date.now();
 var payload={vid:vid,event:event,eventId:vid+'_'+event+'_'+now+'_'+Math.random().toString(36).slice(2,8),ts:now,page:location.pathname,detail:detail||null,referrer:document.referrer||'',device:device,browser:browser,os:os,location:geoData};
