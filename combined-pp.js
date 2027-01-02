@@ -1599,17 +1599,12 @@ var tries=0;setup();var timer=setInterval(function(){setup();if(++tries>=40)clea
 ;(function(){if(!/^\/(?:home)?$/.test(location.pathname)||new URLSearchParams(location.search).get('catalog')!=='all')return;var attempts=0;function show(){var button=document.querySelector('#pp-hp .pp-cb[data-cat="All"]'),grid=document.getElementById('pp-pg');if(!button||!grid)return false;button.click();document.getElementById('pp-shop').scrollIntoView({block:'start'});return true;}if(!show()){var timer=setInterval(function(){if(show()||++attempts>=40)clearInterval(timer);},250);}})();
 
 ;(function(){
-/* mb153: keep product-page cart and /cart-page in step, and keep checkout buttons visible */
+/* mb153: keep checkout buttons visible. Wix product cart and /cart-page use different price lists, so they are not mirrored. */
 var s=document.createElement('style');s.id='pp-mb153-checkout';
-s.textContent='[data-hook="CheckoutButtonDataHook.button"]{background:#4770db!important;border:1px solid #4770db!important}[data-hook="CheckoutButtonDataHook.button"],[data-hook="CheckoutButtonDataHook.button"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}[data-hook="CartButtonDataHooks.root"]{border:1px solid #fff!important}[data-hook="CartButtonDataHooks.root"],[data-hook="CartButtonDataHooks.root"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}#pp-mb153-bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:420px;margin:0 auto;z-index:9000;display:none;background:#4770db;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:40px;padding:14px 18px;font:700 16px/1.2 Arial,sans-serif;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:auto!important}html.pp-product-display #SITE_HEADER,html.pp-product-display #SITE_HEADER *{pointer-events:none!important}html.pp-product-display #SITE_HEADER :is(a,button,input,[role="button"]),html.pp-product-display #SITE_HEADER :is(a,button,[role="button"]) *{pointer-events:auto!important}';
+s.textContent='[data-hook="CheckoutButtonDataHook.button"]{background:#4770db!important;border:1px solid #4770db!important}[data-hook="CheckoutButtonDataHook.button"],[data-hook="CheckoutButtonDataHook.button"] *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.pp-product-display [data-hook="CartButtonDataHooks.root"]{display:none!important}#pp-mb153-bar{position:fixed;left:12px;right:12px;bottom:12px;max-width:420px;margin:0 auto;z-index:9000;display:none;background:#4770db;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:40px;padding:14px 18px;font:700 16px/1.2 Arial,sans-serif;text-align:center;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:auto!important}html.pp-product-display #SITE_HEADER,html.pp-product-display #SITE_HEADER *{pointer-events:none!important}html.pp-product-display #SITE_HEADER :is(a,button,input,[role="button"]),html.pp-product-display #SITE_HEADER :is(a,button,[role="button"]) *{pointer-events:auto!important}';
 (document.head||document.documentElement).appendChild(s);
-document.addEventListener('click',function(e){
-var m=location.pathname.match(/^\/product-page\/([^\/]+)/);if(!m||!e.target.closest||!e.target.closest('[data-hook="add-to-cart"]'))return;
-var cart=window.ppCart;if(!cart||!cart.find(m[1]))return;
-var q=document.querySelector('[data-hook="product-page"] input[role="spinbutton"]'),n=Math.max(1,parseInt(q&&q.value,10)||1),c=cart.get();c[m[1]]=(c[m[1]]||0)+n;cart.save(c);
-},true);
 function bar(){
-if(!document.body||!window.ppCart||/^\/(cart-page|checkout|thank-you-page)/.test(location.pathname))return;
+if(!document.body||!window.ppCart||/^\/(cart-page|checkout|thank-you-page|product-page)/.test(location.pathname))return;
 var a=document.getElementById('pp-mb153-bar');
 if(!a){a=document.createElement('a');a.id='pp-mb153-bar';document.body.appendChild(a);}
 var n=window.ppCart.count(),side=document.querySelector('[data-hook="CheckoutButtonDataHook.button"]'),open=side&&side.getBoundingClientRect().width>0&&side.getBoundingClientRect().left<window.innerWidth;
@@ -1619,8 +1614,4 @@ var t='Checkout ('+n+(n===1?' item)':' items)');if(a.textContent!==t)a.textConte
 a.style.display=show?'block':'none';
 }
 setInterval(bar,600);
-document.addEventListener('click',function(e){
-var v=e.target.closest&&e.target.closest('[data-hook="CartButtonDataHooks.root"]');
-if(v&&window.ppCart&&window.ppCart.count()>0){e.preventDefault();e.stopPropagation();location.href='/cart-page';}
-},true);
 })();
